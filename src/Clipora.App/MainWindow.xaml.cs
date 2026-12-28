@@ -127,9 +127,14 @@ public sealed partial class MainWindow : Window
     {
         WindowLayout? layout = _settings.Current.WindowLayout;
         uint dpi = GetDpiForWindow(_windowHandle);
-        AppWindow.Resize(new SizeInt32(
-            ScaleDipToPixel(layout?.WidthDip ?? DefaultWidthDip, dpi),
-            ScaleDipToPixel(layout?.HeightDip ?? DefaultHeightDip, dpi)));
+        RectInt32 workArea = GetWorkArea();
+        (int x, int y, int width, int height) = WindowLayout.FitToScreen(
+            (AppWindow.Position.X,
+                AppWindow.Position.Y,
+                ScaleDipToPixel(layout?.WidthDip ?? DefaultWidthDip, dpi),
+                ScaleDipToPixel(layout?.HeightDip ?? DefaultHeightDip, dpi)),
+            (workArea.X, workArea.Y, workArea.Width, workArea.Height));
+        AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
         if (AppWindow.Presenter is OverlappedPresenter presenter && layout is { IsMaximized: true })
         {
             presenter.Maximize();
@@ -143,8 +148,8 @@ public sealed partial class MainWindow : Window
             uint dpi = GetDpiForWindow(_windowHandle);
             OverlappedPresenterState? state = (AppWindow.Presenter as OverlappedPresenter)?.State;
             WindowLayout current = new(
-                ScalePixelToDip(AppWindow.Size.Width, dpi),
-                ScalePixelToDip(AppWindow.Size.Height, dpi),
+                Math.Max(MinimumWidthDip, ScalePixelToDip(AppWindow.Size.Width, dpi)),
+                Math.Max(MinimumHeightDip, ScalePixelToDip(AppWindow.Size.Height, dpi)),
                 state is OverlappedPresenterState.Maximized);
 
             // Развёрнутое и свёрнутое окна сообщают не свой обычный размер, поэтому он остаётся прежним.
@@ -199,13 +204,19 @@ public sealed partial class MainWindow : Window
         {
             MinMaxInfo minMaxInfo = Marshal.PtrToStructure<MinMaxInfo>(lParam);
             uint dpi = GetDpiForWindow(windowHandle);
-            minMaxInfo.MinTrackSize.X = ScaleDipToPixel(MinimumWidthDip, dpi);
-            minMaxInfo.MinTrackSize.Y = ScaleDipToPixel(MinimumHeightDip, dpi);
+            RectInt32 workArea = GetWorkArea();
+            minMaxInfo.MinTrackSize.X = Math.Min(ScaleDipToPixel(MinimumWidthDip, dpi), workArea.Width);
+            minMaxInfo.MinTrackSize.Y = Math.Min(ScaleDipToPixel(MinimumHeightDip, dpi), workArea.Height);
             Marshal.StructureToPtr(minMaxInfo, lParam, false);
             return 0;
         }
 
         return DefSubclassProc(windowHandle, message, wParam, lParam);
+    }
+
+    private RectInt32 GetWorkArea()
+    {
+        return DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
     }
 
     private static int ScaleDipToPixel(int value, uint dpi)

@@ -7,14 +7,14 @@ Status: **verified** for the application and packaging source. Clean-Windows Set
 - Portable marker: `portable-data/.clipora-portable` beside `Clipora.exe`.
 - Installed mode: settings, logs and thumbnail cache remain under `%LOCALAPPDATA%/Clipora`.
 - Portable mode: `settings.json`, `Logs/` and `Cache/Thumbnails/` resolve below `portable-data/`.
-- Portable mode registers `DisabledExplorerIntegrationService`; the Settings checkbox is disabled and no HKCU-backed service is created.
+- Portable mode registers `DisabledExplorerIntegrationService`; the Settings switch is disabled and no HKCU-backed service is created.
 - Setup staging does not contain the marker. Portable staging creates the marker before its manifest and ZIP are generated.
 
 ## Source enforcement
 
 - `src/Clipora.Core/Services/AppDataPathResolver.cs`
 - `src/Clipora.App/App.xaml.cs`
-- `src/Clipora.App/ViewModels/SettingsPageViewModel.cs`
+- `src/Clipora.App/ViewModels/SettingsViewModel.cs`
 - `src/Clipora.Shell/DisabledExplorerIntegrationService.cs`
 - `src/Clipora.Packaging/scripts/Build-Packages.ps1`
 

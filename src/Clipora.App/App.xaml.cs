@@ -110,9 +110,35 @@ public partial class App : Application
         {
             logger.LogCritical(exception, "Не удалось запустить Clipora.");
             Log.CloseAndFlush();
-            throw;
+            ShowStartupError(exception);
+
+            // Исключение из этого метода не завершает процесс: он остался бы в фоне без окна.
+            Environment.Exit(1);
         }
     }
+
+    private static void ShowStartupError(Exception exception)
+    {
+        const uint errorIcon = 0x10;
+        const uint bringToFront = 0x10000;
+        string message;
+        try
+        {
+            message = exception is FileNotFoundException { FileName: { } path }
+                ? Loc.F("StartupErrorFile", Path.GetFileName(path))
+                : Loc.F("StartupErrorUnknown", exception.Message);
+        }
+        catch (Exception)
+        {
+            // Не прочитались даже тексты интерфейса.
+            message = exception.Message;
+        }
+
+        _ = MessageBox(0, message, "Clipora", errorIcon | bringToFront);
+    }
+
+    [DllImport("User32.dll", EntryPoint = "MessageBoxW", CharSet = CharSet.Unicode)]
+    private static extern int MessageBox(nint owner, string text, string caption, uint type);
 
     /// <summary>
     /// Обрабатывает запуск второго экземпляра: файл открывается в уже работающем окне.

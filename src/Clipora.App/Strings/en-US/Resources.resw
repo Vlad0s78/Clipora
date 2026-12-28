@@ -194,4 +194,8 @@
   <data name="SuffixFragment" xml:space="preserve"><value>_fragment</value></data>
   <data name="SuffixWhole" xml:space="preserve"><value>_compressed</value></data>
   <data name="SuffixCopy" xml:space="preserve"><value>_copy</value></data>
+  <data name="StartupErrorFile" xml:space="preserve"><value>The file {0} is missing, and Clipora cannot work without it. Install the app again or extract the whole archive.</value></data>
+  <data name="StartupErrorUnknown" xml:space="preserve"><value>Clipora could not start: {0}
+
+The activity log has the details.</value></data>
 </root>

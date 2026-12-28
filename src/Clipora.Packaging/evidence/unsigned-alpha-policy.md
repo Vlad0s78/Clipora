@@ -1,6 +1,6 @@
 # Unsigned alpha release policy
 
-Clipora 0.1.0 build 1 is distributed as an unsigned alpha build.
+Clipora 0.1.0 build 1 and later versions, including 0.3.0 build 3, are distributed as unsigned builds.
 
 - Every Setup, Portable and source archive is accompanied by SHA-256 checksums.
 - GitHub Releases is the only intended binary distribution channel.

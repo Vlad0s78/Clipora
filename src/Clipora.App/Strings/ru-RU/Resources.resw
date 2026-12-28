@@ -194,4 +194,8 @@
   <data name="SuffixFragment" xml:space="preserve"><value>_фрагмент</value></data>
   <data name="SuffixWhole" xml:space="preserve"><value>_сжатый</value></data>
   <data name="SuffixCopy" xml:space="preserve"><value>_копия</value></data>
+  <data name="StartupErrorFile" xml:space="preserve"><value>Не хватает файла {0}, без него Clipora не работает. Установите программу заново или распакуйте архив целиком.</value></data>
+  <data name="StartupErrorUnknown" xml:space="preserve"><value>Clipora не запустилась: {0}
+
+Подробности есть в журнале работы.</value></data>
 </root>

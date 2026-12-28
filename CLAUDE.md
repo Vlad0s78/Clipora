@@ -12,7 +12,7 @@ dotnet build Clipora.sln -c Release --no-restore -p:IncludeBundledMediaTools=fal
 dotnet test Clipora.sln -c Release --no-build --no-restore
 ```
 
-`IncludeBundledMediaTools=false` is what CI uses: `ffmpeg.exe`/`ffprobe.exe` are **not** in git (only `ffmpeg/PROVENANCE.json` and license files are), and `Clipora.App.csproj` fails the build with a clear error if they are missing. To build/run the app for real, fetch the pinned, SHA-256-verified binaries first:
+`IncludeBundledMediaTools=false` is what CI uses: `ffmpeg.exe`/`ffprobe.exe` are **not** in git (only `ffmpeg/PROVENANCE.json` and license files are), and `Clipora.App.csproj` fails the build with a clear error if they are missing. A build with that flag also **removes** `Tools/ffmpeg` from the output directory, and the app does not start without it: build again without the flag before running or handing over the executable. To build/run the app for real, fetch the pinned, SHA-256-verified binaries first:
 
 ```powershell
 pwsh -NoProfile -File src/Clipora.Packaging/scripts/Get-VerifiedMediaTools.ps1 -Development
