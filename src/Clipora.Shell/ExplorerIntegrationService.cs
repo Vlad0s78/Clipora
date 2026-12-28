@@ -4,7 +4,12 @@ public sealed class ExplorerIntegrationService : IExplorerIntegrationService
 {
     private const string RussianLanguage = "ru-RU";
     private const string OpenKeyName = "Clipora.Open";
-    private const string CompressKeyName = "Clipora.Compress";
+
+    // Пункт «Сжать» был в версии 0.2.0 и раньше. Он больше не создаётся, но удалять его нужно по-прежнему.
+    private const string LegacyCompressKeyName = "Clipora.Compress";
+
+    // Несколько выделенных файлов открываются по одному и собираются в очередь уже запущенной программы.
+    private const string SelectionModel = "Document";
     private static readonly string[] SupportedExtensions = [".mp4", ".mkv", ".mov", ".avi", ".webm"];
 
     private readonly ICurrentUserRegistry _registry;
@@ -24,8 +29,7 @@ public sealed class ExplorerIntegrationService : IExplorerIntegrationService
         string normalizedExecutablePath = NormalizeExecutablePath(executablePath);
         foreach (string extension in SupportedExtensions)
         {
-            if (!HasExpectedCommand(extension, OpenKeyName, normalizedExecutablePath, compress: false) ||
-                !HasExpectedCommand(extension, CompressKeyName, normalizedExecutablePath, compress: true))
+            if (!HasExpectedCommand(extension, normalizedExecutablePath))
             {
                 return false;
             }
@@ -43,19 +47,16 @@ public sealed class ExplorerIntegrationService : IExplorerIntegrationService
         }
 
         string normalizedExecutablePath = NormalizeExecutablePath(executablePath);
-        string openLabel = string.Equals(language, RussianLanguage, StringComparison.OrdinalIgnoreCase)
-            ? "Открыть в Clipora"
-            : "Open in Clipora";
-        string compressLabel = string.Equals(language, RussianLanguage, StringComparison.OrdinalIgnoreCase)
-            ? "Сжать с помощью Clipora"
-            : "Compress with Clipora";
+        string label = string.Equals(language, RussianLanguage, StringComparison.OrdinalIgnoreCase)
+            ? "Обрезать в Clipora"
+            : "Trim in Clipora";
 
         try
         {
             foreach (string extension in SupportedExtensions)
             {
-                RegisterCommand(extension, OpenKeyName, openLabel, normalizedExecutablePath, compress: false);
-                RegisterCommand(extension, CompressKeyName, compressLabel, normalizedExecutablePath, compress: true);
+                RegisterCommand(extension, label, normalizedExecutablePath);
+                _registry.DeleteSubKeyTree(GetOwnedKeyPath(extension, LegacyCompressKeyName));
             }
         }
         catch
@@ -65,32 +66,20 @@ public sealed class ExplorerIntegrationService : IExplorerIntegrationService
         }
     }
 
-    private void RegisterCommand(
-        string extension,
-        string keyName,
-        string label,
-        string executablePath,
-        bool compress)
+    private void RegisterCommand(string extension, string label, string executablePath)
     {
-        string keyPath = GetOwnedKeyPath(extension, keyName);
+        string keyPath = GetOwnedKeyPath(extension, OpenKeyName);
         _registry.SetString(keyPath, valueName: null, label);
         _registry.SetString(keyPath, "Icon", $"{Quote(executablePath)},0");
-        _registry.SetString(keyPath, "MultiSelectModel", "Single");
-
-        string command = BuildCommand(executablePath, compress);
-        _registry.SetString($"{keyPath}\\command", valueName: null, command);
+        _registry.SetString(keyPath, "MultiSelectModel", SelectionModel);
+        _registry.SetString($"{keyPath}\\command", valueName: null, BuildCommand(executablePath));
     }
 
-    private bool HasExpectedCommand(
-        string extension,
-        string keyName,
-        string executablePath,
-        bool compress)
+    private bool HasExpectedCommand(string extension, string executablePath)
     {
-        string commandKeyPath = $"{GetOwnedKeyPath(extension, keyName)}\\command";
         return string.Equals(
-            _registry.GetString(commandKeyPath, valueName: null),
-            BuildCommand(executablePath, compress),
+            _registry.GetString($"{GetOwnedKeyPath(extension, OpenKeyName)}\\command", valueName: null),
+            BuildCommand(executablePath),
             StringComparison.Ordinal);
     }
 
@@ -99,7 +88,7 @@ public sealed class ExplorerIntegrationService : IExplorerIntegrationService
         foreach (string extension in SupportedExtensions)
         {
             _registry.DeleteSubKeyTree(GetOwnedKeyPath(extension, OpenKeyName));
-            _registry.DeleteSubKeyTree(GetOwnedKeyPath(extension, CompressKeyName));
+            _registry.DeleteSubKeyTree(GetOwnedKeyPath(extension, LegacyCompressKeyName));
         }
     }
 
@@ -125,10 +114,8 @@ public sealed class ExplorerIntegrationService : IExplorerIntegrationService
         return $"\"{value}\"";
     }
 
-    private static string BuildCommand(string executablePath, bool compress)
+    private static string BuildCommand(string executablePath)
     {
-        return compress
-            ? $"{Quote(executablePath)} --compress \"%1\""
-            : $"{Quote(executablePath)} \"%1\"";
+        return $"{Quote(executablePath)} \"%1\"";
     }
 }

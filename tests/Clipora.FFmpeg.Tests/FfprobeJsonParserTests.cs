@@ -249,4 +249,24 @@ public sealed class FfprobeJsonParserTests
 
         Assert.Contains("video stream", exception.Message, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("\"title\": \"Микрофон\"", "Микрофон")]
+    [InlineData("\"handler_name\": \"Mic/Aux\"", "Mic/Aux")]
+    [InlineData("\"handler_name\": \"SoundHandler\"", null)]
+    [InlineData("\"language\": \"rus\"", null)]
+    public void Parse_ReadsAudioTrackNameButNotServiceLabels(string tag, string? expected)
+    {
+        string json = $$"""
+            {
+              "format": { "duration": "1" },
+              "streams": [
+                { "codec_type": "video", "codec_name": "h264", "index": 0 },
+                { "codec_type": "audio", "codec_name": "aac", "index": 1, "tags": { {{tag}} } }
+              ]
+            }
+            """;
+
+        Assert.Equal(expected, FfprobeJsonParser.Parse(json, "видео.mkv", 1).AudioStreams[0].Title);
+    }
 }

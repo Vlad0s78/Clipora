@@ -4,8 +4,13 @@ using Clipora.Core.Models;
 
 namespace Clipora.Core.Services;
 
+/// <summary>
+/// Reads shortcuts leniently: anything malformed falls back to the default set instead of failing the settings file.
+/// </summary>
 internal sealed class TrimShortcutBindingsJsonConverter : JsonConverter<TrimShortcutBindings>
 {
+    private static readonly TrimShortcutAction[] Actions = Enum.GetValues<TrimShortcutAction>();
+
     public override bool HandleNull => true;
 
     public override TrimShortcutBindings Read(
@@ -13,226 +18,93 @@ internal sealed class TrimShortcutBindingsJsonConverter : JsonConverter<TrimShor
         Type typeToConvert,
         JsonSerializerOptions options)
     {
-        if (reader.TokenType is JsonTokenType.Null)
+        using JsonDocument document = JsonDocument.ParseValue(ref reader);
+        if (document.RootElement.ValueKind is not JsonValueKind.Object)
         {
             return TrimShortcutBindings.Default;
         }
 
-        if (reader.TokenType is not JsonTokenType.StartObject)
+        Dictionary<TrimShortcutAction, ShortcutGesture> gestures = [];
+        foreach (JsonProperty property in document.RootElement.EnumerateObject())
         {
-            SkipNestedValue(ref reader);
-            return TrimShortcutBindings.Default;
-        }
-
-        TrimShortcutBindings bindings = TrimShortcutBindings.Default;
-        bool invalid = false;
-        bool playPauseSeen = false;
-        bool setStartSeen = false;
-        bool setEndSeen = false;
-        while (reader.Read())
-        {
-            if (reader.TokenType is JsonTokenType.EndObject)
+            if (!TryGetAction(property.Name, out TrimShortcutAction action) ||
+                !TryReadGesture(property.Value, out ShortcutGesture gesture) ||
+                !gestures.TryAdd(action, gesture))
             {
-                return invalid ? TrimShortcutBindings.Default : bindings;
-            }
-
-            if (reader.TokenType is not JsonTokenType.PropertyName)
-            {
-                invalid = true;
-                reader.Skip();
-                continue;
-            }
-
-            string propertyName = reader.GetString() ?? string.Empty;
-            if (!reader.Read())
-            {
-                throw new JsonException("Unexpected end of shortcut settings.");
-            }
-
-            switch (propertyName.ToUpperInvariant())
-            {
-                case "PLAYPAUSE":
-                    if (playPauseSeen)
-                    {
-                        invalid = true;
-                        SkipNestedValue(ref reader);
-                    }
-                    else if (!TryReadGesture(ref reader, out ShortcutGesture playPause))
-                    {
-                        invalid = true;
-                    }
-                    else
-                    {
-                        bindings = bindings with { PlayPause = playPause };
-                    }
-
-                    playPauseSeen = true;
-                    break;
-                case "SETSTART":
-                    if (setStartSeen)
-                    {
-                        invalid = true;
-                        SkipNestedValue(ref reader);
-                    }
-                    else if (!TryReadGesture(ref reader, out ShortcutGesture setStart))
-                    {
-                        invalid = true;
-                    }
-                    else
-                    {
-                        bindings = bindings with { SetStart = setStart };
-                    }
-
-                    setStartSeen = true;
-                    break;
-                case "SETEND":
-                    if (setEndSeen)
-                    {
-                        invalid = true;
-                        SkipNestedValue(ref reader);
-                    }
-                    else if (!TryReadGesture(ref reader, out ShortcutGesture setEnd))
-                    {
-                        invalid = true;
-                    }
-                    else
-                    {
-                        bindings = bindings with { SetEnd = setEnd };
-                    }
-
-                    setEndSeen = true;
-                    break;
-                default:
-                    invalid = true;
-                    SkipNestedValue(ref reader);
-                    break;
+                return TrimShortcutBindings.Default;
             }
         }
 
-        throw new JsonException("Unexpected end of shortcut settings.");
+        return TrimShortcutPolicy.Complete(gestures);
     }
 
+    // Команды, которых прежние версии не знают, пишутся, только если пользователь их изменил.
     public override void Write(
         Utf8JsonWriter writer,
         TrimShortcutBindings value,
         JsonSerializerOptions options)
     {
         writer.WriteStartObject();
-        WriteGesture(writer, "playPause", value.PlayPause);
-        WriteGesture(writer, "setStart", value.SetStart);
-        WriteGesture(writer, "setEnd", value.SetEnd);
-        writer.WriteEndObject();
-    }
-
-    private static bool TryReadGesture(
-        ref Utf8JsonReader reader,
-        out ShortcutGesture gesture)
-    {
-        gesture = default;
-        if (reader.TokenType is not JsonTokenType.StartObject)
+        foreach (TrimShortcutAction action in Actions)
         {
-            SkipNestedValue(ref reader);
-            return false;
-        }
-
-        ShortcutKey key = ShortcutKey.None;
-        ShortcutModifiers modifiers = ShortcutModifiers.None;
-        bool keySeen = false;
-        bool modifiersSeen = false;
-        bool invalid = false;
-        while (reader.Read())
-        {
-            if (reader.TokenType is JsonTokenType.EndObject)
+            ShortcutGesture gesture = value.Get(action);
+            if (action > TrimShortcutAction.SetEnd && gesture == TrimShortcutBindings.Default.Get(action))
             {
-                if (!keySeen || invalid)
-                {
-                    return false;
-                }
-
-                gesture = new ShortcutGesture(key, modifiers);
-                return true;
-            }
-
-            if (reader.TokenType is not JsonTokenType.PropertyName)
-            {
-                invalid = true;
-                reader.Skip();
                 continue;
             }
 
-            string propertyName = reader.GetString() ?? string.Empty;
-            if (!reader.Read())
-            {
-                throw new JsonException("Unexpected end of shortcut gesture.");
-            }
-
-            switch (propertyName.ToUpperInvariant())
-            {
-                case "KEY":
-                    if (keySeen)
-                    {
-                        invalid = true;
-                        SkipNestedValue(ref reader);
-                    }
-                    else if (reader.TokenType is not JsonTokenType.String ||
-                        !ShortcutGesture.TryParse(reader.GetString(), out ShortcutGesture parsedKey) ||
-                        parsedKey.Modifiers is not ShortcutModifiers.None)
-                    {
-                        invalid = true;
-                        SkipNestedValue(ref reader);
-                    }
-                    else
-                    {
-                        key = parsedKey.Key;
-                    }
-
-                    keySeen = true;
-                    break;
-                case "MODIFIERS":
-                    if (modifiersSeen)
-                    {
-                        invalid = true;
-                        SkipNestedValue(ref reader);
-                    }
-                    else if (reader.TokenType is not JsonTokenType.String ||
-                        !Enum.TryParse(
-                            reader.GetString(),
-                            ignoreCase: true,
-                            out modifiers))
-                    {
-                        invalid = true;
-                        SkipNestedValue(ref reader);
-                    }
-
-                    modifiersSeen = true;
-                    break;
-                default:
-                    invalid = true;
-                    SkipNestedValue(ref reader);
-                    break;
-            }
+            writer.WriteStartObject(JsonNamingPolicy.CamelCase.ConvertName(action.ToString()));
+            writer.WriteString("key", gesture.Key.ToString());
+            writer.WriteString("modifiers", gesture.Modifiers.ToString());
+            writer.WriteEndObject();
         }
 
-        throw new JsonException("Unexpected end of shortcut gesture.");
-    }
-
-    private static void SkipNestedValue(ref Utf8JsonReader reader)
-    {
-        if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
-        {
-            reader.Skip();
-        }
-    }
-
-    private static void WriteGesture(
-        Utf8JsonWriter writer,
-        string propertyName,
-        ShortcutGesture gesture)
-    {
-        writer.WritePropertyName(propertyName);
-        writer.WriteStartObject();
-        writer.WriteString("key", gesture.Key.ToString());
-        writer.WriteString("modifiers", gesture.Modifiers.ToString());
         writer.WriteEndObject();
+    }
+
+    private static bool TryGetAction(string name, out TrimShortcutAction action)
+    {
+        return Enum.TryParse(name, ignoreCase: true, out action) && Enum.IsDefined(action);
+    }
+
+    private static bool TryReadGesture(JsonElement element, out ShortcutGesture gesture)
+    {
+        gesture = default;
+        if (element.ValueKind is not JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        ShortcutKey? key = null;
+        ShortcutModifiers? modifiers = null;
+        foreach (JsonProperty property in element.EnumerateObject())
+        {
+            string? text = property.Value.ValueKind is JsonValueKind.String ? property.Value.GetString() : null;
+            if (property.Name.Equals("key", StringComparison.OrdinalIgnoreCase) &&
+                key is null &&
+                ShortcutGesture.TryParse(text, out ShortcutGesture parsed) &&
+                parsed.Modifiers is ShortcutModifiers.None)
+            {
+                key = parsed.Key;
+            }
+            else if (property.Name.Equals("modifiers", StringComparison.OrdinalIgnoreCase) &&
+                modifiers is null &&
+                Enum.TryParse(text, ignoreCase: true, out ShortcutModifiers parsedModifiers))
+            {
+                modifiers = parsedModifiers;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        if (key is null)
+        {
+            return false;
+        }
+
+        gesture = new ShortcutGesture(key.Value, modifiers ?? ShortcutModifiers.None);
+        return true;
     }
 }

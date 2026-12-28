@@ -6,12 +6,18 @@ namespace Clipora.FFmpeg;
 
 public sealed class OutputFileService : IOutputFileService
 {
+    private const string TemporaryMarker = ".tmp";
+    private const string AlternativeMarker = ".original";
+
     public OutputFilePlan CreatePlan(
         string sourcePath,
         EncodeMode mode,
-        string? outputDirectory = null)
+        string suffix,
+        string? outputDirectory = null,
+        string? encoderName = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(suffix);
 
         string fullSourcePath = Path.GetFullPath(sourcePath);
         if (!File.Exists(fullSourcePath))
@@ -25,11 +31,11 @@ public sealed class OutputFileService : IOutputFileService
             throw new ArgumentException("The source video file must have an extension.", nameof(sourcePath));
         }
 
-        string extension = OutputContainerPolicy.ResolveExtension(sourceExtension, mode);
+        string extension = OutputContainerPolicy.ResolveExtension(sourceExtension, mode, encoderName);
 
         string directory = ResolveOutputDirectory(fullSourcePath, outputDirectory);
         string sourceName = Path.GetFileNameWithoutExtension(fullSourcePath);
-        string outputName = string.Concat(sourceName, GetSuffix(mode));
+        string outputName = string.Concat(sourceName, suffix);
 
         for (int collisionIndex = 1; ; collisionIndex++)
         {
@@ -40,7 +46,7 @@ public sealed class OutputFileService : IOutputFileService
             string finalPath = Path.Combine(directory, string.Concat(candidateName, extension));
             string temporaryPath = Path.Combine(
                 directory,
-                string.Concat(candidateName, ".tmp", extension));
+                string.Concat(candidateName, TemporaryMarker, extension));
 
             if (PathsEqual(fullSourcePath, finalPath) || PathsEqual(fullSourcePath, temporaryPath))
             {
@@ -52,6 +58,32 @@ public sealed class OutputFileService : IOutputFileService
                 return new OutputFilePlan(fullSourcePath, temporaryPath, finalPath);
             }
         }
+    }
+
+    public OutputFilePlan CreateAlternativePlan(OutputFilePlan plan, EncodeMode mode, string suffix)
+    {
+        ValidatedOutputFilePlan validatedPlan = ValidatePlan(plan);
+        string directory = Path.GetDirectoryName(validatedPlan.FinalPath)!;
+        string extension = OutputContainerPolicy.ResolveExtension(Path.GetExtension(validatedPlan.SourcePath), mode);
+        if (!extension.Equals(Path.GetExtension(validatedPlan.FinalPath), StringComparison.OrdinalIgnoreCase))
+        {
+            return CreatePlan(validatedPlan.SourcePath, mode, suffix, directory);
+        }
+
+        string temporaryName = string.Concat(
+            Path.GetFileNameWithoutExtension(validatedPlan.FinalPath),
+            AlternativeMarker,
+            TemporaryMarker,
+            extension);
+        return new OutputFilePlan(
+            validatedPlan.SourcePath,
+            Path.Combine(directory, temporaryName),
+            validatedPlan.FinalPath);
+    }
+
+    public long GetTemporaryFileSize(OutputFilePlan plan)
+    {
+        return new FileInfo(ValidatePlan(plan).TemporaryPath).Length;
     }
 
     public Task FinalizeAsync(OutputFilePlan plan, CancellationToken cancellationToken)
@@ -108,17 +140,6 @@ public sealed class OutputFileService : IOutputFileService
         return directory;
     }
 
-    private static string GetSuffix(EncodeMode mode)
-    {
-        return mode switch
-        {
-            EncodeMode.TrimOnly => "_trimmed",
-            EncodeMode.Compress => "_compressed",
-            EncodeMode.TrimAndCompress => "_trimmed_compressed",
-            _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown encode mode."),
-        };
-    }
-
     private static ValidatedOutputFilePlan ValidatePlan(OutputFilePlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -160,10 +181,10 @@ public sealed class OutputFileService : IOutputFileService
                 nameof(plan));
         }
 
-        string expectedTemporaryPath = Path.Combine(
-            finalDirectory,
-            string.Concat(Path.GetFileNameWithoutExtension(finalPath), ".tmp", extension));
-        if (!PathsEqual(temporaryPath, expectedTemporaryPath))
+        string finalName = Path.GetFileNameWithoutExtension(finalPath);
+        string temporaryName = Path.GetFileName(temporaryPath);
+        if (!PathsEqual(temporaryName, string.Concat(finalName, TemporaryMarker, extension)) &&
+            !PathsEqual(temporaryName, string.Concat(finalName, AlternativeMarker, TemporaryMarker, extension)))
         {
             throw new ArgumentException(
                 "The temporary output path does not match the final output path.",

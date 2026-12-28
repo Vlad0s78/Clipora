@@ -37,7 +37,7 @@ public sealed class FFmpegCommandBuilderTests
                 "-nostats",
                 "-n",
                 "-ss",
-                "2.5",
+                "2.501",
                 "-i",
                 inputPath,
                 "-t",
@@ -64,7 +64,8 @@ public sealed class FFmpegCommandBuilderTests
             @"D:\video\input_trimmed.mp4",
             EncodeMode.TrimOnly,
             Encoder: null,
-            new TrimRange(TimeSpan.Zero, TimeSpan.FromSeconds(5)));
+            new TrimRange(TimeSpan.Zero, TimeSpan.FromSeconds(5)),
+            TestVideos.Create(@"D:\video\input.mp4"));
 
         FfmpegCommand command = _builder.Build(job);
 
@@ -92,7 +93,7 @@ public sealed class FFmpegCommandBuilderTests
             "-rc",
             "vbr",
             "-cq",
-            "35",
+            "31",
             "-b_ref_mode",
             "middle");
         AssertOrderedSequence(command.Arguments, "-c:a", "copy");
@@ -119,7 +120,7 @@ public sealed class FFmpegCommandBuilderTests
             "-preset", "p5",
             "-tune", "hq",
             "-rc", "vbr",
-            "-cq", "30",
+            "-cq", "26",
             "-b:v", "0",
             "-multipass", "qres",
             "-spatial-aq", "1",
@@ -130,7 +131,7 @@ public sealed class FFmpegCommandBuilderTests
     }
 
     [Fact]
-    public void Build_CompressWithSoftwareAv1Fallback_UsesPreset10Crf40()
+    public void Build_CompressWithSoftwareAv1Fallback_UsesMeasuredProfile()
     {
         EncodeJob job = CreateJob(
             @"D:\video\input.mkv",
@@ -141,7 +142,7 @@ public sealed class FFmpegCommandBuilderTests
 
         FfmpegCommand command = _builder.Build(job);
 
-        AssertOrderedSequence(command.Arguments, "-c:v", "libsvtav1", "-preset", "10", "-crf", "40");
+        AssertOrderedSequence(command.Arguments, "-c:v", "libsvtav1", "-preset", "8", "-crf", "31");
         AssertOrderedSequence(command.Arguments, "-c:a", "aac", "-b:a", "128k");
         AssertOrderedSequence(command.Arguments, "-map_metadata", "0", "-map_chapters", "0");
     }
@@ -158,23 +159,14 @@ public sealed class FFmpegCommandBuilderTests
 
         FfmpegCommand command = _builder.Build(job);
 
-        AssertOrderedSequence(command.Arguments, "-map", "0:V:0", "-map", "0:a:0?");
-        List<string> mappedStreams = [];
-        for (int index = 0; index < command.Arguments.Count - 1; index++)
-        {
-            if (command.Arguments[index] == "-map")
-            {
-                mappedStreams.Add(command.Arguments[index + 1]);
-            }
-        }
-
-        Assert.Equal(["0:V:0", "0:a:0?"], mappedStreams);
+        AssertOrderedSequence(command.Arguments, "-map", "0:V:0", "-map", "0:1");
+        Assert.Equal(["0:V:0", "0:1"], GetMappedStreams(command));
         Assert.DoesNotContain("0:v:0", command.Arguments);
     }
 
     [Theory]
-    [InlineData("av1_qsv", "-global_quality", "35")]
-    [InlineData("av1_amf", "-qvbr_quality_level", "35")]
+    [InlineData("av1_qsv", "-global_quality", "31")]
+    [InlineData("av1_amf", "-qvbr_quality_level", "31")]
     public void Build_HardwareAv1FallbacksUseTheSameFixedQuality(
         string encoderName,
         string qualityOption,
@@ -194,8 +186,8 @@ public sealed class FFmpegCommandBuilderTests
     }
 
     [Theory]
-    [InlineData("hevc_qsv", "-preset", "medium", "-global_quality", "30")]
-    [InlineData("hevc_amf", "-quality", "quality", "-qvbr_quality_level", "30")]
+    [InlineData("hevc_qsv", "-preset", "medium", "-global_quality", "26")]
+    [InlineData("hevc_amf", "-quality", "quality", "-qvbr_quality_level", "26")]
     public void Build_HardwareHevcFallbacksUseVendorSpecificFixedQuality(
         string encoderName,
         string presetOption,
@@ -294,6 +286,165 @@ public sealed class FFmpegCommandBuilderTests
         Assert.Throws<NotSupportedException>(() => _builder.Build(job));
     }
 
+    [Fact]
+    public void Build_CompressSameContainer_KeepsEveryAudioTrackAndSubtitle()
+    {
+        const string inputPath = @"D:\Видео\запись OBS.mkv";
+        EncodeJob job = CreateJob(
+            inputPath,
+            @"D:\Видео\запись OBS_compressed.tmp.mkv",
+            @"D:\Видео\запись OBS_compressed.mkv",
+            EncodeMode.Compress,
+            "hevc_nvenc",
+            source: TestVideos.Create(
+                inputPath,
+                audio: [TestVideos.Audio(1), TestVideos.Audio(2), TestVideos.Audio(3, "unknown")],
+                subtitles: [TestVideos.Subtitle(4, "subrip"), TestVideos.Subtitle(5, "hdmv_pgs_subtitle")]));
+
+        FfmpegCommand command = _builder.Build(job);
+
+        Assert.Equal(["0:V:0", "0:1", "0:2", "0:4", "0:5"], GetMappedStreams(command));
+        AssertOrderedSequence(command.Arguments, "-c:a", "copy", "-c:s", "copy");
+    }
+
+    [Theory]
+    [InlineData(EncodeMode.Compress, new[] { "0:V:0", "0:2" })]
+    [InlineData(EncodeMode.Copy, new[] { "0", "-0:1", "-0:3" })]
+    public void Build_SelectedAudioTracks_ExcludesTheRest(EncodeMode mode, string[] expected)
+    {
+        const string inputPath = @"D:\Видео\запись OBS.mkv";
+        EncodeJob job = CreateJob(
+            inputPath,
+            @"D:\Видео\результат.tmp.mkv",
+            @"D:\Видео\результат.mkv",
+            mode,
+            "hevc_nvenc",
+            source: TestVideos.Create(
+                inputPath,
+                audio: [TestVideos.Audio(1), TestVideos.Audio(2), TestVideos.Audio(3)])) with
+        {
+            AudioStreamIndexes = new HashSet<int> { 2 },
+        };
+
+        Assert.Equal(expected, GetMappedStreams(_builder.Build(job)));
+    }
+
+    [Fact]
+    public void Build_Copy_KeepsWholeFileWithoutSeekingOrEncoding()
+    {
+        EncodeJob job = CreateJob(
+            @"D:\video\input.mp4",
+            @"D:\video\output.tmp.mp4",
+            @"D:\video\output.mp4",
+            EncodeMode.Copy,
+            "hevc_nvenc");
+
+        IReadOnlyList<string> arguments = _builder.Build(job).Arguments;
+
+        AssertOrderedSequence(arguments, "-c", "copy");
+        Assert.DoesNotContain("-ss", arguments);
+        Assert.DoesNotContain("-c:v", arguments);
+    }
+
+    [Theory]
+    [InlineData(QualityLevel.Original, "21")]
+    [InlineData(QualityLevel.Balanced, "26")]
+    [InlineData(QualityLevel.Smaller, "32")]
+    public void Build_QualityLevel_ChangesOnlyConstantQuality(QualityLevel quality, string expected)
+    {
+        EncodeJob job = CreateHardwareJob() with { Quality = quality };
+
+        AssertOrderedSequence(_builder.Build(job).Arguments, "-rc", "vbr", "-cq", expected, "-b:v", "0");
+    }
+
+    [Fact]
+    public void Build_CompressToMp4_ConvertsTextSubtitlesAndSkipsBitmapOnes()
+    {
+        const string inputPath = @"D:\video\input.webm";
+        EncodeJob job = CreateJob(
+            inputPath,
+            @"D:\video\input_compressed.tmp.mp4",
+            @"D:\video\input_compressed.mp4",
+            EncodeMode.Compress,
+            "hevc_nvenc",
+            source: TestVideos.Create(
+                inputPath,
+                subtitles: [TestVideos.Subtitle(2, "dvd_subtitle"), TestVideos.Subtitle(3, "webvtt")]));
+
+        FfmpegCommand command = _builder.Build(job);
+
+        Assert.Equal(["0:V:0", "0:1", "0:3"], GetMappedStreams(command));
+        AssertOrderedSequence(command.Arguments, "-c:s", "mov_text");
+    }
+
+    [Fact]
+    public void Build_WithoutSubtitles_AddsNoSubtitleCodec()
+    {
+        EncodeJob job = CreateJob(
+            @"D:\video\input.mkv",
+            @"D:\video\output.tmp.mkv",
+            @"D:\video\output.mkv",
+            EncodeMode.Compress,
+            "hevc_nvenc");
+
+        Assert.DoesNotContain("-c:s", _builder.Build(job).Arguments);
+    }
+
+    [Fact]
+    public void Build_HardwareDecoding_KeepsFramesOnGpuAndPrecedesInput()
+    {
+        FfmpegCommand command = _builder.Build(CreateHardwareJob());
+
+        AssertOrderedSequence(
+            command.Arguments,
+            "-n", "-hwaccel", "cuda", "-hwaccel_output_format", "cuda", "-i", @"D:\video\input.mp4");
+        Assert.DoesNotContain("-pix_fmt", command.Arguments);
+    }
+
+    [Fact]
+    public void Build_HardwareDecodingOfRotatedVideo_ReturnsFramesToMemory()
+    {
+        FfmpegCommand command = _builder.Build(CreateHardwareJob(rotation: 90));
+
+        AssertOrderedSequence(command.Arguments, "-hwaccel", "cuda", "-i");
+    }
+
+    [Fact]
+    public void Build_UnsupportedChroma_IsConvertedInMemory()
+    {
+        FfmpegCommand command = _builder.Build(CreateHardwareJob(pixelFormat: "yuv422p10le"));
+
+        AssertOrderedSequence(command.Arguments, "-hwaccel", "cuda", "-i");
+        AssertOrderedSequence(command.Arguments, "-b_ref_mode", "middle", "-pix_fmt", "p010le");
+    }
+
+    private static EncodeJob CreateHardwareJob(string pixelFormat = "yuv420p", int? rotation = null)
+    {
+        const string inputPath = @"D:\video\input.mp4";
+        return CreateJob(
+            inputPath,
+            @"D:\video\input_compressed.tmp.mp4",
+            @"D:\video\input_compressed.mp4",
+            EncodeMode.Compress,
+            "hevc_nvenc",
+            source: TestVideos.Create(inputPath, pixelFormat: pixelFormat, rotation: rotation),
+            useHardwareDecoding: true);
+    }
+
+    private static List<string> GetMappedStreams(FfmpegCommand command)
+    {
+        List<string> mappedStreams = [];
+        for (int index = 0; index < command.Arguments.Count - 1; index++)
+        {
+            if (command.Arguments[index] == "-map")
+            {
+                mappedStreams.Add(command.Arguments[index + 1]);
+            }
+        }
+
+        return mappedStreams;
+    }
+
     private static EncodeJob CreateJob(
         string inputPath,
         string temporaryPath,
@@ -301,7 +452,9 @@ public sealed class FFmpegCommandBuilderTests
         EncodeMode mode,
         string encoderName,
         TrimRange? trimRange = null,
-        bool encoderAvailable = true)
+        bool encoderAvailable = true,
+        VideoFileInfo? source = null,
+        bool useHardwareDecoding = false)
     {
         return new EncodeJob(
             inputPath,
@@ -309,7 +462,9 @@ public sealed class FFmpegCommandBuilderTests
             finalPath,
             mode,
             new EncoderCapability(encoderName, encoderAvailable, false, null),
-            trimRange);
+            trimRange,
+            source ?? TestVideos.Create(inputPath),
+            useHardwareDecoding);
     }
 
     private static void AssertOrderedSequence(

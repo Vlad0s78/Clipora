@@ -8,6 +8,7 @@ namespace Clipora.FFmpeg;
 public sealed class FFmpegCommandBuilder : IFFmpegCommandBuilder
 {
     private const string AacBitrate = "128k";
+    private static readonly TimeSpan KeyframeSeekMargin = TimeSpan.FromMilliseconds(1);
 
     private readonly IBundledToolResolver _toolResolver;
 
@@ -33,10 +34,20 @@ public sealed class FFmpegCommandBuilder : IFFmpegCommandBuilder
             "-n",
         ];
 
+        string? pixelFormat = IsStreamCopy(job.Mode)
+            ? null
+            : PixelFormatPolicy.ResolveConversion(
+                job.Encoder!.EncoderName,
+                job.Source.PrimaryVideoStream?.PixelFormat);
+        if (job.UseHardwareDecoding)
+        {
+            arguments.AddRange(VideoEncoderArguments.CreateHardwareDecoding(job.Source, pixelFormat));
+        }
+
         if (job.Mode is EncodeMode.TrimOnly or EncodeMode.TrimAndCompress)
         {
             arguments.Add("-ss");
-            arguments.Add(FormatTime(job.TrimRange!.Start));
+            arguments.Add(FormatTime(GetSeekPosition(job)));
         }
 
         arguments.Add("-i");
@@ -48,19 +59,29 @@ public sealed class FFmpegCommandBuilder : IFFmpegCommandBuilder
             arguments.Add(FormatTime(job.TrimRange!.Duration));
         }
 
-        AddStreamMapping(arguments, job.Mode);
+        AddStreamMapping(arguments, job);
         AddMetadataArguments(arguments);
 
-        if (job.Mode == EncodeMode.TrimOnly)
+        if (IsStreamCopy(job.Mode))
         {
             arguments.Add("-c");
             arguments.Add("copy");
         }
         else
         {
-            AddVideoEncoderArguments(arguments, job.Encoder!);
+            arguments.AddRange(VideoEncoderArguments.Create(
+                job.Encoder!.EncoderName.ToLowerInvariant(),
+                job.Quality,
+                job.Encoder.UsesBasicOptions));
+            if (pixelFormat is not null)
+            {
+                arguments.Add("-pix_fmt");
+                arguments.Add(pixelFormat);
+            }
+
             AddContainerCompatibilityArguments(arguments, job.Encoder!, job.FinalOutputPath);
             AddAudioArguments(arguments, job);
+            AddSubtitleArguments(arguments, job);
         }
 
         arguments.Add(temporaryOutputPath);
@@ -73,104 +94,86 @@ public sealed class FFmpegCommandBuilder : IFFmpegCommandBuilder
             temporaryOutputPath);
     }
 
-    private static void AddStreamMapping(List<string> arguments, EncodeMode mode)
+    private static bool IsStreamCopy(EncodeMode mode)
     {
-        arguments.Add("-map");
-        if (mode == EncodeMode.TrimOnly)
+        return mode is EncodeMode.TrimOnly or EncodeMode.Copy;
+    }
+
+    // Время ключевого кадра приходит округлённым. Без запаса FFmpeg мог бы начать с предыдущего ключевого кадра.
+    private static TimeSpan GetSeekPosition(EncodeJob job)
+    {
+        TimeSpan start = job.TrimRange!.Start;
+        return job.Mode == EncodeMode.TrimOnly && start > TimeSpan.Zero
+            ? start + KeyframeSeekMargin
+            : start;
+    }
+
+    private static void AddStreamMapping(List<string> arguments, EncodeJob job)
+    {
+        if (IsStreamCopy(job.Mode))
         {
-            arguments.Add("0");
+            AddMap(arguments, "0");
+            foreach (AudioStreamInfo stream in job.Source.AudioStreams)
+            {
+                if (!IsSelected(job, stream))
+                {
+                    AddMap(arguments, $"-0:{FormatInteger(stream.Index)}");
+                }
+            }
+
             return;
         }
 
-        arguments.Add("0:V:0");
-        arguments.Add("-map");
-        arguments.Add("0:a:0?");
+        AddMap(arguments, "0:V:0");
+        foreach (AudioStreamInfo stream in job.Source.AudioStreams)
+        {
+            if (IsSelected(job, stream) && OutputStreamPolicy.CanKeepAudio(stream.Codec))
+            {
+                AddMap(arguments, $"0:{FormatInteger(stream.Index)}");
+            }
+        }
+
+        foreach (SubtitleStreamInfo stream in job.Source.SubtitleStreams)
+        {
+            if (ResolveSubtitle(job, stream) is not SubtitleHandling.Skip)
+            {
+                AddMap(arguments, $"0:{FormatInteger(stream.Index)}");
+            }
+        }
     }
 
-    private static void AddVideoEncoderArguments(
-        List<string> arguments,
-        EncoderCapability encoder)
+    private static bool IsSelected(EncodeJob job, AudioStreamInfo stream)
     {
-        arguments.Add("-c:v");
-        arguments.Add(encoder.EncoderName);
+        return job.AudioStreamIndexes?.Contains(stream.Index) ?? true;
+    }
 
-        switch (encoder.EncoderName.ToLowerInvariant())
+    private static void AddMap(List<string> arguments, string stream)
+    {
+        arguments.Add("-map");
+        arguments.Add(stream);
+    }
+
+    // Все дорожки одного файла попадают в один контейнер, поэтому способ записи у них общий.
+    private static void AddSubtitleArguments(List<string> arguments, EncodeJob job)
+    {
+        SubtitleHandling handling = job.Source.SubtitleStreams
+            .Select(stream => ResolveSubtitle(job, stream))
+            .FirstOrDefault(static value => value is not SubtitleHandling.Skip);
+        if (handling is SubtitleHandling.Skip)
         {
-            case CompressionProfile.NvidiaAv1Encoder:
-                arguments.Add("-preset");
-                arguments.Add(CompressionProfile.NvidiaAv1Preset);
-                arguments.Add("-rc");
-                arguments.Add("vbr");
-                arguments.Add("-cq");
-                arguments.Add(FormatInteger(CompressionProfile.Av1Quality));
-                arguments.Add("-b_ref_mode");
-                arguments.Add("middle");
-                break;
-
-            case CompressionProfile.IntelAv1Encoder:
-                arguments.Add("-preset");
-                arguments.Add(CompressionProfile.IntelAv1Preset);
-                arguments.Add("-global_quality");
-                arguments.Add(FormatInteger(CompressionProfile.Av1Quality));
-                break;
-
-            case CompressionProfile.AmdAv1Encoder:
-                arguments.Add("-quality");
-                arguments.Add(CompressionProfile.AmdAv1QualityPreset);
-                arguments.Add("-rc");
-                arguments.Add("qvbr");
-                arguments.Add("-qvbr_quality_level");
-                arguments.Add(FormatInteger(CompressionProfile.Av1Quality));
-                break;
-
-            case CompressionProfile.NvidiaHevcEncoder:
-                arguments.Add("-preset");
-                arguments.Add(CompressionProfile.NvidiaHevcPreset);
-                arguments.Add("-tune");
-                arguments.Add(CompressionProfile.NvidiaHevcTune);
-                arguments.Add("-rc");
-                arguments.Add("vbr");
-                arguments.Add("-cq");
-                arguments.Add(FormatInteger(CompressionProfile.HevcQuality));
-                arguments.Add("-b:v");
-                arguments.Add("0");
-                arguments.Add("-multipass");
-                arguments.Add("qres");
-                arguments.Add("-spatial-aq");
-                arguments.Add("1");
-                arguments.Add("-temporal-aq");
-                arguments.Add("1");
-                arguments.Add("-b_ref_mode");
-                arguments.Add("middle");
-                break;
-
-            case CompressionProfile.IntelHevcEncoder:
-                arguments.Add("-preset");
-                arguments.Add(CompressionProfile.IntelHevcPreset);
-                arguments.Add("-global_quality");
-                arguments.Add(FormatInteger(CompressionProfile.HevcQuality));
-                break;
-
-            case CompressionProfile.AmdHevcEncoder:
-                arguments.Add("-quality");
-                arguments.Add(CompressionProfile.AmdHevcQualityPreset);
-                arguments.Add("-rc");
-                arguments.Add("qvbr");
-                arguments.Add("-qvbr_quality_level");
-                arguments.Add(FormatInteger(CompressionProfile.HevcQuality));
-                break;
-
-            case CompressionProfile.SoftwareAv1FallbackEncoder:
-                arguments.Add("-preset");
-                arguments.Add(CompressionProfile.SoftwareAv1FallbackPreset);
-                arguments.Add("-crf");
-                arguments.Add(FormatInteger(CompressionProfile.SoftwareAv1FallbackCrf));
-                break;
-
-            default:
-                throw new NotSupportedException(
-                    $"The video encoder '{encoder.EncoderName}' is not supported.");
+            return;
         }
+
+        arguments.Add("-c:s");
+        arguments.Add(handling is SubtitleHandling.Copy ? "copy" : "mov_text");
+    }
+
+    private static SubtitleHandling ResolveSubtitle(EncodeJob job, SubtitleStreamInfo stream)
+    {
+        return OutputStreamPolicy.ResolveSubtitle(
+            stream.Codec,
+            Path.GetExtension(job.InputPath),
+            Path.GetExtension(job.FinalOutputPath));
     }
 
     private static void AddContainerCompatibilityArguments(
@@ -208,12 +211,10 @@ public sealed class FFmpegCommandBuilder : IFFmpegCommandBuilder
 
     private static bool CanCopyAudio(EncodeJob job)
     {
-
-        string inputExtension = Path.GetExtension(job.InputPath);
-        string outputExtension = Path.GetExtension(job.FinalOutputPath);
-
-        return outputExtension.Equals(".mkv", StringComparison.OrdinalIgnoreCase) ||
-            inputExtension.Equals(outputExtension, StringComparison.OrdinalIgnoreCase);
+        return OutputStreamPolicy.CanCopyAudio(
+            job.Source.AudioStreams.Where(stream => IsSelected(job, stream)).Select(static stream => stream.Codec),
+            Path.GetExtension(job.InputPath),
+            Path.GetExtension(job.FinalOutputPath));
     }
 
     private static void AddMetadataArguments(List<string> arguments)
@@ -241,6 +242,8 @@ public sealed class FFmpegCommandBuilder : IFFmpegCommandBuilder
             throw new InvalidOperationException("Temporary and final output paths must be different.");
         }
 
+        ArgumentNullException.ThrowIfNull(job.Source);
+
         bool requiresTrim = job.Mode is EncodeMode.TrimOnly or EncodeMode.TrimAndCompress;
         if (requiresTrim && job.TrimRange is null)
         {
@@ -249,17 +252,17 @@ public sealed class FFmpegCommandBuilder : IFFmpegCommandBuilder
 
         if (!requiresTrim && job.TrimRange is not null)
         {
-            throw new ArgumentException("A trim range is not valid for compression-only mode.", nameof(job));
+            throw new ArgumentException("A trim range is not valid for the whole file.", nameof(job));
         }
 
-        if (job.Mode != EncodeMode.TrimOnly && job.Encoder is null)
+        if (!IsStreamCopy(job.Mode) && job.Encoder is null)
         {
             throw new ArgumentException(
                 "An encoder is required for compression.",
                 nameof(job));
         }
 
-        if (job.Mode != EncodeMode.TrimOnly && !job.Encoder!.IsAvailable)
+        if (!IsStreamCopy(job.Mode) && !job.Encoder!.IsAvailable)
         {
             throw new InvalidOperationException(
                 $"The video encoder '{job.Encoder.EncoderName}' is not available.");

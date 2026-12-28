@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Clipora.App.Controls.TimelineView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Clipora.App.Controls"
+    xmlns:l="using:Clipora.App.Localization"
+    AutomationProperties.Name="{x:Bind l:Loc.T('Timeline')}">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="FrameSlotTemplate">
+            <Grid Background="{ThemeResource CliporaControlBrush}">
+                <Image Stretch="UniformToFill" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Background="Transparent" Padding="24,8,24,8" PointerWheelChanged="OnWheelChanged">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="44" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="-8,0" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <Button x:Name="PlayButton" Click="OnPlayClick" Style="{StaticResource QuietButtonStyle}">
+                    <controls:StrokeIcon x:Name="PlayIcon" Data="{StaticResource IconPlay}" />
+                </Button>
+                <Button x:Name="FrameBackButton" Click="OnFrameBackClick" Style="{StaticResource QuietButtonStyle}">
+                    <controls:StrokeIcon Data="{StaticResource IconFrameBack}" />
+                </Button>
+                <Button x:Name="FrameForwardButton" Click="OnFrameForwardClick" Style="{StaticResource QuietButtonStyle}">
+                    <controls:StrokeIcon Data="{StaticResource IconFrameForward}" />
+                </Button>
+                <Button x:Name="MuteButton" Click="OnMuteClick" Style="{StaticResource QuietButtonStyle}">
+                    <controls:StrokeIcon x:Name="MuteIcon" Data="{StaticResource IconSound}" />
+                </Button>
+                <TextBlock
+                    x:Name="PlayheadText"
+                    Margin="8,0,12,0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="{x:Bind l:Loc.T('PlayheadPosition')}"
+                    Style="{StaticResource TimeTextStyle}" />
+                <Button x:Name="SetStartButton" Click="OnSetStartClick" Style="{StaticResource QuietButtonStyle}">
+                    <controls:StrokeIcon Data="{StaticResource IconFragmentStart}" />
+                </Button>
+                <Button x:Name="SetEndButton" Click="OnSetEndClick" Style="{StaticResource QuietButtonStyle}">
+                    <controls:StrokeIcon Data="{StaticResource IconFragmentEnd}" />
+                </Button>
+                <Button
+                    AutomationProperties.Name="{x:Bind l:Loc.T('ResetRange')}"
+                    Click="OnResetClick"
+                    Style="{StaticResource QuietButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind l:Loc.T('ResetRangeTip')}">
+                    <controls:StrokeIcon Data="{StaticResource IconReset}" />
+                </Button>
+            </StackPanel>
+
+            <TextBlock
+                x:Name="HintText"
+                Grid.Column="1"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                AutomationProperties.LiveSetting="Polite"
+                MaxLines="1"
+                Style="{StaticResource SecondaryTextStyle}"
+                TextTrimming="CharacterEllipsis" />
+            <Grid
+                x:Name="Minimap"
+                Grid.Column="1"
+                Height="20"
+                Background="Transparent"
+                PointerMoved="OnMinimapPointerMoved"
+                PointerPressed="OnMinimapPointerPressed"
+                PointerReleased="OnMinimapPointerReleased"
+                SizeChanged="OnMinimapSizeChanged"
+                ToolTipService.ToolTip="{x:Bind l:Loc.T('MinimapTip')}"
+                Visibility="Collapsed">
+                <Rectangle Height="2" VerticalAlignment="Center" Fill="{ThemeResource CliporaLineBrush}" />
+                <Canvas>
+                    <Rectangle x:Name="MinimapSelection" Canvas.Top="7" Height="6" Fill="{ThemeResource CliporaFragmentBrush}" />
+                    <Rectangle x:Name="MinimapPlayhead" Canvas.Top="3" Width="1" Height="14" Fill="{ThemeResource CliporaPlayheadBrush}" />
+                    <Border
+                        x:Name="MinimapFrame"
+                        Height="20"
+                        BorderBrush="{ThemeResource CliporaTextBrush}"
+                        BorderThickness="1.5"
+                        CornerRadius="{StaticResource CliporaRadiusControl}" />
+                </Canvas>
+            </Grid>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <ToggleButton
+                    x:Name="SnappingButton"
+                    AutomationProperties.Name="{x:Bind l:Loc.T('Snapping')}"
+                    Click="OnSnappingClick"
+                    Style="{StaticResource ToggleIconButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind l:Loc.T('SnappingTip')}">
+                    <controls:StrokeIcon Data="{StaticResource IconSnap}" />
+                </ToggleButton>
+                <Button x:Name="ZoomOutButton" Click="OnZoomOutClick" Style="{StaticResource QuietButtonStyle}">
+                    <controls:StrokeIcon Data="{StaticResource IconZoomOut}" />
+                </Button>
+                <Button x:Name="ZoomInButton" Click="OnZoomInClick" Style="{StaticResource QuietButtonStyle}">
+                    <controls:StrokeIcon Data="{StaticResource IconZoomIn}" />
+                </Button>
+                <Button
+                    AutomationProperties.Name="{x:Bind l:Loc.T('WholeFile')}"
+                    Click="OnWholeFileClick"
+                    Style="{StaticResource QuietButtonStyle}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <controls:StrokeIcon Data="{StaticResource IconWholeFile}" />
+                        <TextBlock Style="{StaticResource BodyTextStyle}" Text="{x:Bind l:Loc.T('WholeFile')}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Canvas
+            x:Name="Track"
+            Grid.Row="1"
+            Height="188"
+            SizeChanged="OnTrackSizeChanged">
+            <!-- Отсюда берутся цвета текущей темы для линейки и волны, которые рисуются по пикселям. -->
+            <Canvas Visibility="Collapsed">
+                <Rectangle x:Name="WaveColor" Fill="{ThemeResource CliporaWaveBrush}" />
+                <Rectangle x:Name="TickColor" Fill="{ThemeResource CliporaTextSecondaryBrush}" />
+                <Rectangle x:Name="KeyframeColor" Fill="{ThemeResource CliporaTextBrush}" />
+            </Canvas>
+
+            <Image x:Name="RulerImage" IsHitTestVisible="False" Stretch="Fill" />
+            <Canvas x:Name="LabelsCanvas" IsHitTestVisible="False" />
+
+            <Grid x:Name="Strip" Canvas.Top="28" Background="{ThemeResource CliporaWellBrush}">
+                <Canvas x:Name="FramesCanvas" />
+                <Image x:Name="LoudWaveImage" HorizontalAlignment="Left" VerticalAlignment="Center" Stretch="Fill" Visibility="Collapsed" />
+                <Canvas>
+                    <Rectangle x:Name="DimBefore" Fill="{ThemeResource CliporaDimBrush}" />
+                    <Rectangle x:Name="DimAfter" Fill="{ThemeResource CliporaDimBrush}" />
+                    <Canvas x:Name="ShiftCanvas" />
+                </Canvas>
+            </Grid>
+            <Image x:Name="WaveImage" IsHitTestVisible="False" Stretch="Fill" />
+
+            <Rectangle x:Name="SelectionBar" Height="6" Fill="{ThemeResource CliporaFragmentBrush}" IsHitTestVisible="False" />
+            <controls:TrimHandle x:Name="StartHandle" Canvas.Top="28" GotFocus="OnHandleFocusChanged" LostFocus="OnHandleFocusChanged" ValueRequested="OnHandleValueRequested" />
+            <controls:TrimHandle x:Name="EndHandle" Canvas.Top="28" GotFocus="OnHandleFocusChanged" IsEnd="True" LostFocus="OnHandleFocusChanged" ValueRequested="OnHandleValueRequested" />
+
+            <!-- Единственная поверхность, которая принимает нажатия: что схвачено, решает TimelineHitTest. -->
+            <Border
+                x:Name="Surface"
+                Canvas.Left="-24"
+                Background="Transparent"
+                PointerCanceled="OnSurfacePointerCanceled"
+                PointerCaptureLost="OnSurfacePointerCanceled"
+                PointerExited="OnSurfacePointerExited"
+                PointerMoved="OnSurfacePointerMoved"
+                PointerPressed="OnSurfacePointerPressed"
+                PointerReleased="OnSurfacePointerReleased" />
+
+            <Canvas x:Name="PlayheadCanvas" IsHitTestVisible="False">
+                <Rectangle x:Name="PlayheadRing" Canvas.Left="-1" Canvas.Top="24" Width="4" Fill="{ThemeResource CliporaPlayheadRingBrush}" />
+                <Rectangle x:Name="PlayheadLine" Canvas.Top="24" Width="2" Fill="{ThemeResource CliporaPlayheadBrush}" />
+                <Path
+                    Canvas.Left="-6"
+                    Data="M1 1h12v14L8 27H6L1 15z"
+                    Fill="{ThemeResource CliporaPlayheadBrush}"
+                    Stroke="{ThemeResource CliporaPlayheadRingBrush}"
+                    StrokeThickness="1" />
+            </Canvas>
+
+            <StackPanel x:Name="StartField" Orientation="Horizontal" Spacing="8">
+                <TextBlock VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind l:Loc.T('FieldStart')}" />
+                <TextBox x:Name="StartBox" AutomationProperties.Name="{x:Bind l:Loc.T('FieldStart')}" GotFocus="OnFieldGotFocus" KeyDown="OnFieldKeyDown" LostFocus="OnFieldLostFocus" Style="{StaticResource TimeFieldStyle}" Tag="Start" />
+            </StackPanel>
+            <StackPanel x:Name="LengthField" Orientation="Horizontal" Spacing="8">
+                <TextBlock VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind l:Loc.T('FieldLength')}" />
+                <TextBox x:Name="LengthBox" AutomationProperties.Name="{x:Bind l:Loc.T('FieldLength')}" GotFocus="OnFieldGotFocus" KeyDown="OnFieldKeyDown" LostFocus="OnFieldLostFocus" Style="{StaticResource TimeFieldStyle}" Tag="Length" />
+            </StackPanel>
+            <StackPanel x:Name="EndField" Orientation="Horizontal" Spacing="8">
+                <TextBlock VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind l:Loc.T('FieldEnd')}" />
+                <TextBox x:Name="EndBox" AutomationProperties.Name="{x:Bind l:Loc.T('FieldEnd')}" GotFocus="OnFieldGotFocus" KeyDown="OnFieldKeyDown" LostFocus="OnFieldLostFocus" Style="{StaticResource TimeFieldStyle}" Tag="End" />
+            </StackPanel>
+
+            <Border
+                x:Name="DragTip"
+                Canvas.Top="36"
+                Width="152"
+                Padding="12,8"
+                Background="{ThemeResource CliporaTextBrush}"
+                CornerRadius="{StaticResource CliporaRadiusControl}"
+                IsHitTestVisible="False"
+                Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock x:Name="DragTipTime" Foreground="{ThemeResource CliporaBodyBrush}" Style="{StaticResource ValueTextStyle}" />
+                    <TextBlock x:Name="DragTipLength" Foreground="{ThemeResource CliporaBodyBrush}" Style="{StaticResource BodyTextStyle}" />
+                    <TextBlock x:Name="DragTipSnap" Foreground="{ThemeResource CliporaBodyBrush}" Style="{StaticResource BodyTextStyle}" />
+                </StackPanel>
+            </Border>
+        </Canvas>
+    </Grid>
+</UserControl>

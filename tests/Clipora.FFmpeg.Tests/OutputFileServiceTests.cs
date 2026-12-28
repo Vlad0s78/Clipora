@@ -12,20 +12,18 @@ public sealed class OutputFileServiceTests : IDisposable
     private readonly OutputFileService _service = new();
 
     [Theory]
-    [InlineData(EncodeMode.TrimOnly, "ролик_trimmed.tmp.mp4", "ролик_trimmed.mp4")]
-    [InlineData(EncodeMode.Compress, "ролик_compressed.tmp.mp4", "ролик_compressed.mp4")]
-    [InlineData(
-        EncodeMode.TrimAndCompress,
-        "ролик_trimmed_compressed.tmp.mp4",
-        "ролик_trimmed_compressed.mp4")]
-    public void CreatePlan_UsesModeSuffixAndTemporaryName(
+    [InlineData("ролик.mp4", EncodeMode.TrimAndCompress, "ролик_фрагмент.tmp.mp4", "ролик_фрагмент.mp4")]
+    [InlineData("ролик.avi", EncodeMode.Compress, "ролик_фрагмент.tmp.mp4", "ролик_фрагмент.mp4")]
+    [InlineData("ролик.avi", EncodeMode.Copy, "ролик_фрагмент.tmp.avi", "ролик_фрагмент.avi")]
+    public void CreatePlan_UsesSuffixAndTemporaryName(
+        string sourceName,
         EncodeMode mode,
         string expectedTemporaryName,
         string expectedFinalName)
     {
-        string sourcePath = CreateFile("ролик.mp4", "source");
+        string sourcePath = CreateFile(sourceName, "source");
 
-        OutputFilePlan plan = _service.CreatePlan(sourcePath, mode);
+        OutputFilePlan plan = _service.CreatePlan(sourcePath, mode, "_фрагмент");
 
         Assert.Equal(sourcePath, plan.SourcePath);
         Assert.Equal(Path.Combine(_temporaryDirectory, expectedTemporaryName), plan.TemporaryPath);
@@ -40,6 +38,34 @@ public sealed class OutputFileServiceTests : IDisposable
             StringComparison.OrdinalIgnoreCase));
     }
 
+    // Копия без сжатия готовится, пока сжатый файл ещё лежит рядом, но имя результата должно остаться тем же.
+    [Fact]
+    public async Task CreateAlternativePlan_KeepsFinalNameWhileFirstVersionExists()
+    {
+        string sourcePath = CreateFile("ролик.mp4", "source");
+        OutputFilePlan encoded = _service.CreatePlan(sourcePath, EncodeMode.Compress, "_фрагмент");
+        File.WriteAllText(encoded.TemporaryPath, "encoded");
+
+        OutputFilePlan original = _service.CreateAlternativePlan(encoded, EncodeMode.Copy, "_фрагмент");
+        File.WriteAllText(original.TemporaryPath, "original");
+        await _service.FinalizeAsync(original, CancellationToken.None);
+
+        Assert.Equal(encoded.FinalPath, original.FinalPath);
+        Assert.NotEqual(encoded.TemporaryPath, original.TemporaryPath);
+        Assert.Equal("original", File.ReadAllText(original.FinalPath));
+    }
+
+    [Fact]
+    public void CreateAlternativePlan_UsesSourceContainer()
+    {
+        string sourcePath = CreateFile("ролик.avi", "source");
+        OutputFilePlan encoded = _service.CreatePlan(sourcePath, EncodeMode.Compress, "_фрагмент");
+
+        OutputFilePlan original = _service.CreateAlternativePlan(encoded, EncodeMode.Copy, "_фрагмент");
+
+        Assert.Equal(Path.Combine(_temporaryDirectory, "ролик_фрагмент.avi"), original.FinalPath);
+    }
+
     [Fact]
     public void CreatePlan_ResolvesFinalAndTemporaryCollisions()
     {
@@ -47,7 +73,7 @@ public sealed class OutputFileServiceTests : IDisposable
         CreateFile("video_compressed.mp4", "existing final");
         CreateFile("video_compressed_2.tmp.mp4", "existing temporary");
 
-        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress);
+        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress, "_compressed");
 
         Assert.Equal(Path.Combine(_temporaryDirectory, "video_compressed_3.tmp.mp4"), plan.TemporaryPath);
         Assert.Equal(Path.Combine(_temporaryDirectory, "video_compressed_3.mp4"), plan.FinalPath);
@@ -60,7 +86,7 @@ public sealed class OutputFileServiceTests : IDisposable
         Directory.CreateDirectory(Path.Combine(_temporaryDirectory, "video_compressed.mp4"));
         Directory.CreateDirectory(Path.Combine(_temporaryDirectory, "video_compressed_2.tmp.mp4"));
 
-        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress);
+        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress, "_compressed");
 
         Assert.Equal(Path.Combine(_temporaryDirectory, "video_compressed_3.tmp.mp4"), plan.TemporaryPath);
         Assert.Equal(Path.Combine(_temporaryDirectory, "video_compressed_3.mp4"), plan.FinalPath);
@@ -75,6 +101,7 @@ public sealed class OutputFileServiceTests : IDisposable
         OutputFilePlan plan = _service.CreatePlan(
             sourcePath,
             EncodeMode.Compress,
+            "_compressed",
             outputDirectory);
 
         Assert.True(Directory.Exists(outputDirectory));
@@ -86,7 +113,7 @@ public sealed class OutputFileServiceTests : IDisposable
     public async Task FinalizeAsync_MovesTemporaryFileWithoutChangingSource()
     {
         string sourcePath = CreateFile("video.mov", "immutable source");
-        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress);
+        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress, "_compressed");
         File.WriteAllText(plan.TemporaryPath, "encoded output");
 
         await _service.FinalizeAsync(plan, CancellationToken.None);
@@ -100,7 +127,7 @@ public sealed class OutputFileServiceTests : IDisposable
     public async Task FinalizeAsync_DoesNotOverwriteExistingFinalFile()
     {
         string sourcePath = CreateFile("video.mp4", "source");
-        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress);
+        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress, "_compressed");
         File.WriteAllText(plan.TemporaryPath, "new output");
         File.WriteAllText(plan.FinalPath, "existing output");
 
@@ -116,7 +143,7 @@ public sealed class OutputFileServiceTests : IDisposable
     public async Task FinalizeAsync_HonorsCancellationAndLeavesTemporaryFile()
     {
         string sourcePath = CreateFile("video.mp4", "source");
-        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress);
+        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress, "_compressed");
         File.WriteAllText(plan.TemporaryPath, "new output");
         using CancellationTokenSource cancellation = new();
         cancellation.Cancel();
@@ -133,7 +160,7 @@ public sealed class OutputFileServiceTests : IDisposable
     public void DeleteTemporaryFile_DeletesOnlyTemporaryFile()
     {
         string sourcePath = CreateFile("video.mp4", "source");
-        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress);
+        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress, "_compressed");
         File.WriteAllText(plan.TemporaryPath, "temporary");
         File.WriteAllText(plan.FinalPath, "final");
 
@@ -190,7 +217,7 @@ public sealed class OutputFileServiceTests : IDisposable
     public void DeleteTemporaryFile_DoesNotThrowWhenTemporaryFileIsLocked()
     {
         string sourcePath = CreateFile("video.mp4", "source");
-        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress);
+        OutputFilePlan plan = _service.CreatePlan(sourcePath, EncodeMode.Compress, "_compressed");
         File.WriteAllText(plan.TemporaryPath, "temporary");
 
         using FileStream _ = new(plan.TemporaryPath, FileMode.Open, FileAccess.Read, FileShare.None);

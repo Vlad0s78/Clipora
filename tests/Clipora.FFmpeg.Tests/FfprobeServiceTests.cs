@@ -7,6 +7,48 @@ namespace Clipora.FFmpeg.Tests;
 public sealed class FfprobeServiceTests
 {
     [Fact]
+    public void CreateKeyframeStartInfo_ReadsOnePacketFromRequestedPosition()
+    {
+        const string inputPath = @"D:\Видео с пробелами\ролик.mkv";
+
+        string[] arguments = FfprobeService.CreateKeyframeStartInfo(
+            @"C:\Program Files\Clipora\ffprobe.exe",
+            inputPath,
+            TimeSpan.FromSeconds(1.5d)).ArgumentList.ToArray();
+
+        Assert.Equal("1.5%+#1", arguments[Array.IndexOf(arguments, "-read_intervals") + 1]);
+        Assert.Equal("v:0", arguments[Array.IndexOf(arguments, "-select_streams") + 1]);
+        Assert.Equal(inputPath, arguments[^1]);
+    }
+
+    [Theory]
+    [InlineData("2.000000,K__\n", 2d)]
+    [InlineData("2.000000,K__\r\n4.000000,K__\r\n", 2d)]
+    [InlineData("-0.021000,K__", 0d)]
+    public void ParseKeyframeTime_ReadsFirstKeyframe(string output, double expectedSeconds)
+    {
+        Assert.Equal(TimeSpan.FromSeconds(expectedSeconds), FfprobeService.ParseKeyframeTime(output));
+    }
+
+    [Fact]
+    public void ParseKeyframeTimes_KeepsOnlyKeyframes()
+    {
+        Assert.Equal(
+            [0d, 2d],
+            FfprobeService.ParseKeyframeTimes("0.000000,K__\r\n0.016667,___\r\n2.000000,K__\r\n"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("N/A,K__")]
+    [InlineData("2.000000,___")]
+    [InlineData("2.000000")]
+    public void ParseKeyframeTime_ReturnsNullForUnusableOutput(string output)
+    {
+        Assert.Null(FfprobeService.ParseKeyframeTime(output));
+    }
+
+    [Fact]
     public void CreateStartInfo_UsesDirectHiddenProcessAndPreservesUnicodePath()
     {
         const string ffprobePath = @"C:\Program Files\Clipora\Tools\ffmpeg\ffprobe.exe";

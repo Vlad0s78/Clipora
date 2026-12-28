@@ -24,6 +24,10 @@ Clipora проектируется для локального запуска FF
 
 FFmpeg является товарным знаком Fabrice Bellard, создателя проекта FFmpeg. Clipora не является частью проекта FFmpeg и не одобрена им.
 
+## Шрифт Fira Sans Condensed
+
+Интерфейс использует начертания Regular, Medium и SemiBold шрифта [Fira Sans](https://github.com/mozilla/Fira), © The Mozilla Foundation, Telefonica S.A., Carrois Corporate GbR и Edenspiekermann AG. Лицензия: SIL Open Font License 1.1. Её полный текст лежит рядом со шрифтом: `Assets/Fonts/OFL.txt`.
+
 ## Прямые NuGet-зависимости приложения
 
 | Компонент | Версия | Лицензия |

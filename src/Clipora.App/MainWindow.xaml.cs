@@ -1,13 +1,17 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using Clipora.App.Localization;
+using Clipora.App.Services;
 using Clipora.App.ViewModels;
+using Clipora.App.Views;
 using Clipora.Core.Interfaces;
 using Clipora.Core.Models;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
+using Windows.UI;
 
 namespace Clipora.App;
 
@@ -22,27 +26,28 @@ public sealed partial class MainWindow : Window
 
     private readonly nint _windowHandle;
     private readonly SubclassProcedure _subclassProcedure;
-    private readonly ITrimShortcutService _trimShortcutService;
-    private readonly ISettingsService _settingsService;
+    private readonly WorkspaceViewModel _workspace;
+    private readonly ITrimShortcutService _shortcuts;
+    private readonly SettingsViewModel _settingsViewModel;
+    private readonly SettingsStore _settings;
     private readonly ILogger<MainWindow> _logger;
-    private MainPage? _mainPage;
-
-    public MainPageViewModel ViewModel { get; }
+    private MainView? _view;
 
     public MainWindow(
-        MainPageViewModel viewModel,
-        ITrimShortcutService trimShortcutService,
-        ISettingsService settingsService,
+        WorkspaceViewModel workspace,
+        SettingsViewModel settingsViewModel,
+        ITrimShortcutService shortcuts,
+        SettingsStore settings,
         ILogger<MainWindow> logger)
     {
-        ViewModel = viewModel;
-        _trimShortcutService = trimShortcutService;
-        _settingsService = settingsService;
+        _workspace = workspace;
+        _settingsViewModel = settingsViewModel;
+        _shortcuts = shortcuts;
+        _settings = settings;
         _logger = logger;
         InitializeComponent();
 
         ExtendsContentIntoTitleBar = true;
-        SetTitleBar(AppTitleBar);
         AppWindow.SetIcon("Assets/AppIcon.ico");
 
         _windowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this);
@@ -53,48 +58,138 @@ public sealed partial class MainWindow : Window
         }
 
         Closed += OnClosed;
+        AppWindow.Closing += OnAppWindowClosing;
+        _workspace.CloseRequested += OnCloseRequested;
+        _settingsViewModel.LanguageChanged += OnLanguageChanged;
+        Host.ActualThemeChanged += (_, _) => RefreshCaptionButtons();
 
-        WindowLayout? savedLayout = LoadSavedLayout();
-        uint dpi = GetDpiForWindow(_windowHandle);
-        AppWindow.Resize(new SizeInt32(
-            ScaleDipToPixel(savedLayout?.WidthDip ?? DefaultWidthDip, dpi),
-            ScaleDipToPixel(savedLayout?.HeightDip ?? DefaultHeightDip, dpi)));
+        RestoreLayout();
+        CreateView();
+        RefreshCaptionButtons();
+    }
 
-        if (AppWindow.Presenter is OverlappedPresenter presenter)
+    // Все тексты берутся при создании представления, поэтому новый язык требует нового представления.
+    private void CreateView()
+    {
+        MainView view = new(_workspace, _shortcuts, AppWindow);
+        view.CloseConfirmed += OnCloseRequested;
+        if (_view is not null)
         {
-            presenter.IsResizable = true;
-            presenter.IsMaximizable = true;
-            presenter.IsMinimizable = true;
-            if (savedLayout is { IsMaximized: true })
+            _view.CloseConfirmed -= OnCloseRequested;
+        }
+
+        _view = view;
+        Host.Children.Clear();
+        Host.Children.Add(view);
+        SetTitleBar(view.DragRegion);
+    }
+
+    private void OnLanguageChanged(object? sender, string language)
+    {
+        Loc.SetLanguage(language);
+        _workspace.RefreshTexts();
+        CreateView();
+        _view!.Loaded += static (view, _) => ((MainView)view).OpenSettings();
+    }
+
+    private void RefreshCaptionButtons()
+    {
+        AppWindowTitleBar titleBar = AppWindow.TitleBar;
+        Color text = GetColor("CliporaTextBrush");
+        titleBar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+        titleBar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+        titleBar.ButtonForegroundColor = text;
+        titleBar.ButtonHoverForegroundColor = text;
+        titleBar.ButtonPressedForegroundColor = text;
+        titleBar.ButtonHoverBackgroundColor = GetColor("CliporaControlBrush");
+        titleBar.ButtonPressedBackgroundColor = GetColor("CliporaControlBrush");
+        titleBar.ButtonInactiveForegroundColor = GetColor("CliporaTextSecondaryBrush");
+    }
+
+    private Color GetColor(string key)
+    {
+        // Общий словарь отдаёт цвет темы приложения, а окно могло уже переключиться на другую.
+        string theme = Host.ActualTheme is ElementTheme.Light ? "Light" : "Default";
+        foreach (ResourceDictionary dictionary in Application.Current.Resources.MergedDictionaries)
+        {
+            if (dictionary.ThemeDictionaries.TryGetValue(theme, out object? themed) &&
+                themed is ResourceDictionary resources &&
+                resources.TryGetValue(key, out object? brush))
             {
-                presenter.Maximize();
+                return ((SolidColorBrush)brush).Color;
             }
         }
 
-        RootFrame.Content = GetMainPage();
+        return ((SolidColorBrush)Application.Current.Resources[key]).Color;
     }
 
-    public void NavigateHome()
+    private void RestoreLayout()
     {
-        RootFrame.Content = GetMainPage();
+        WindowLayout? layout = _settings.Current.WindowLayout;
+        uint dpi = GetDpiForWindow(_windowHandle);
+        RectInt32 workArea = GetWorkArea();
+        (int x, int y, int width, int height) = WindowLayout.FitToScreen(
+            (AppWindow.Position.X,
+                AppWindow.Position.Y,
+                ScaleDipToPixel(layout?.WidthDip ?? DefaultWidthDip, dpi),
+                ScaleDipToPixel(layout?.HeightDip ?? DefaultHeightDip, dpi)),
+            (workArea.X, workArea.Y, workArea.Width, workArea.Height));
+        AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
+        if (AppWindow.Presenter is OverlappedPresenter presenter && layout is { IsMaximized: true })
+        {
+            presenter.Maximize();
+        }
     }
 
-    // Главная страница переиспользуется, чтобы возврат из настроек не пересоздавал таймлайн и предпросмотр.
-    private MainPage GetMainPage()
+    private void SaveLayout()
     {
-        return _mainPage ??= new MainPage(ViewModel, _trimShortcutService);
+        try
+        {
+            uint dpi = GetDpiForWindow(_windowHandle);
+            OverlappedPresenterState? state = (AppWindow.Presenter as OverlappedPresenter)?.State;
+            WindowLayout current = new(
+                Math.Max(MinimumWidthDip, ScalePixelToDip(AppWindow.Size.Width, dpi)),
+                Math.Max(MinimumHeightDip, ScalePixelToDip(AppWindow.Size.Height, dpi)),
+                state is OverlappedPresenterState.Maximized);
+
+            // Развёрнутое и свёрнутое окна сообщают не свой обычный размер, поэтому он остаётся прежним.
+            _settings.UpdateBeforeExit(settings => settings with
+            {
+                WindowLayout = state is OverlappedPresenterState.Restored
+                    ? current
+                    : settings.WindowLayout is { IsValid: true } saved
+                        ? saved with { IsMaximized = current.IsMaximized }
+                        : settings.WindowLayout,
+            });
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Не удалось сохранить размер окна.");
+        }
     }
 
-    private void OnSettingsClick(object sender, RoutedEventArgs e)
+    // Закрытие во время сохранения оставило бы недописанный файл, поэтому сначала нужен ответ пользователя.
+    private void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
-        SettingsPageViewModel viewModel = App.Services.GetRequiredService<SettingsPageViewModel>();
-        RootFrame.Content = new SettingsPage(viewModel);
+        if (_workspace.IsBusy)
+        {
+            args.Cancel = true;
+            _view?.AskBeforeClosing();
+        }
     }
 
-    private void OnAboutClick(object sender, RoutedEventArgs e)
+    private void OnCloseRequested(object? sender, EventArgs e)
     {
-        AboutPageViewModel viewModel = App.Services.GetRequiredService<AboutPageViewModel>();
-        RootFrame.Content = new AboutPage(viewModel);
+        Close();
+    }
+
+    private void OnClosed(object sender, WindowEventArgs args)
+    {
+        Closed -= OnClosed;
+        AppWindow.Closing -= OnAppWindowClosing;
+        SaveLayout();
+        Host.Children.Clear();
+        RemoveWindowSubclass(_windowHandle, _subclassProcedure, WindowSubclassId);
     }
 
     private nint WindowSubclassProcedure(
@@ -109,8 +204,9 @@ public sealed partial class MainWindow : Window
         {
             MinMaxInfo minMaxInfo = Marshal.PtrToStructure<MinMaxInfo>(lParam);
             uint dpi = GetDpiForWindow(windowHandle);
-            minMaxInfo.MinTrackSize.X = ScaleDipToPixel(MinimumWidthDip, dpi);
-            minMaxInfo.MinTrackSize.Y = ScaleDipToPixel(MinimumHeightDip, dpi);
+            RectInt32 workArea = GetWorkArea();
+            minMaxInfo.MinTrackSize.X = Math.Min(ScaleDipToPixel(MinimumWidthDip, dpi), workArea.Width);
+            minMaxInfo.MinTrackSize.Y = Math.Min(ScaleDipToPixel(MinimumHeightDip, dpi), workArea.Height);
             Marshal.StructureToPtr(minMaxInfo, lParam, false);
             return 0;
         }
@@ -118,55 +214,9 @@ public sealed partial class MainWindow : Window
         return DefSubclassProc(windowHandle, message, wParam, lParam);
     }
 
-    private WindowLayout? LoadSavedLayout()
+    private RectInt32 GetWorkArea()
     {
-        try
-        {
-            return _settingsService.LoadAsync(CancellationToken.None).GetAwaiter().GetResult().WindowLayout;
-        }
-        catch (Exception exception)
-        {
-            _logger.LogWarning(exception, "Не удалось прочитать сохранённый размер окна.");
-            return null;
-        }
-    }
-
-    // Размер окна сохраняется при закрытии, поэтому запись выполняется синхронно.
-    private void SaveLayout()
-    {
-        try
-        {
-            uint dpi = GetDpiForWindow(_windowHandle);
-            bool isMaximized = AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Maximized };
-            AppSettings settings = _settingsService.LoadAsync(CancellationToken.None).GetAwaiter().GetResult();
-            WindowLayout currentLayout = new(
-                ScalePixelToDip(AppWindow.Size.Width, dpi),
-                ScalePixelToDip(AppWindow.Size.Height, dpi),
-                isMaximized);
-
-            // Развёрнутое окно сообщает размер экрана, поэтому для него сохраняется прежний размер и только флаг.
-            WindowLayout layout = isMaximized && settings.WindowLayout is { IsValid: true } savedLayout
-                ? savedLayout with { IsMaximized = true }
-                : currentLayout;
-
-            _settingsService
-                .SaveAsync(settings with { WindowLayout = layout }, CancellationToken.None)
-                .GetAwaiter()
-                .GetResult();
-        }
-        catch (Exception exception)
-        {
-            _logger.LogWarning(exception, "Не удалось сохранить размер окна.");
-        }
-    }
-
-    private void OnClosed(object sender, WindowEventArgs args)
-    {
-        Closed -= OnClosed;
-        SaveLayout();
-        RootFrame.Content = null;
-        _mainPage = null;
-        RemoveWindowSubclass(_windowHandle, _subclassProcedure, WindowSubclassId);
+        return DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
     }
 
     private static int ScaleDipToPixel(int value, uint dpi)

@@ -11,7 +11,7 @@ namespace Clipora.App;
 public static class Program
 {
     private const string InstanceKey = "Clipora.SingleInstance";
-    private const uint InfiniteTimeout = 0xFFFFFFFF;
+    private const uint RedirectTimeoutMilliseconds = 10_000;
 
     [STAThread]
     private static void Main()
@@ -53,37 +53,35 @@ public static class Program
     }
 
     // Ожидание завершения перенаправления через COM-совместимое ожидание: STA-поток не должен блокироваться.
+    // Событие сигналит и при ошибке, а само ожидание ограничено, иначе процесс навсегда остался бы в фоне без окна.
     private static void RedirectActivationTo(AppActivationArguments arguments, AppInstance primaryInstance)
     {
-        nint redirectEvent = CreateEvent(0, initialState: true, manualReset: false, name: null);
-
-        _ = Task.Run(() =>
+        ManualResetEvent completed = new(initialState: false);
+        Task redirect = Task.Run(async () =>
         {
-            primaryInstance.RedirectActivationToAsync(arguments).AsTask().GetAwaiter().GetResult();
-            SetEvent(redirectEvent);
+            try
+            {
+                await primaryInstance.RedirectActivationToAsync(arguments);
+            }
+            finally
+            {
+                completed.Set();
+            }
         });
 
-        _ = CoWaitForMultipleObjects(0, InfiniteTimeout, 1, [redirectEvent], out _);
-        CloseHandle(redirectEvent);
+        int result = CoWaitForMultipleObjects(
+            0,
+            RedirectTimeoutMilliseconds,
+            1,
+            [completed.SafeWaitHandle.DangerousGetHandle()],
+            out _);
+        Marshal.ThrowExceptionForHR(result);
+        redirect.GetAwaiter().GetResult();
+        completed.Dispose();
     }
 
-    [DllImport("Kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern nint CreateEvent(
-        nint eventAttributes,
-        [MarshalAs(UnmanagedType.Bool)] bool initialState,
-        [MarshalAs(UnmanagedType.Bool)] bool manualReset,
-        string? name);
-
-    [DllImport("Kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetEvent(nint eventHandle);
-
-    [DllImport("Kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CloseHandle(nint handle);
-
     [DllImport("Ole32.dll")]
-    private static extern uint CoWaitForMultipleObjects(
+    private static extern int CoWaitForMultipleObjects(
         uint flags,
         uint timeout,
         uint handleCount,

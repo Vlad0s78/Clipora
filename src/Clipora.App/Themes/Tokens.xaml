@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <SolidColorBrush x:Key="CliporaWellBrush" Color="#141413" />
+            <SolidColorBrush x:Key="CliporaBodyBrush" Color="#2D2D2B" />
+            <SolidColorBrush x:Key="CliporaControlBrush" Color="#3D3D3A" />
+            <SolidColorBrush x:Key="CliporaLineBrush" Color="#82817A" />
+            <SolidColorBrush x:Key="CliporaTextBrush" Color="#F1F0EC" />
+            <SolidColorBrush x:Key="CliporaTextSecondaryBrush" Color="#BCBAB3" />
+            <SolidColorBrush x:Key="CliporaWaveBrush" Color="#77766F" />
+            <SolidColorBrush x:Key="CliporaFragmentBrush" Color="#A6DCAE" />
+            <SolidColorBrush x:Key="CliporaFragmentActiveBrush" Color="#C4EFC9" />
+            <SolidColorBrush x:Key="CliporaOnFragmentBrush" Color="#0F2114" />
+            <SolidColorBrush x:Key="CliporaPlayheadBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="CliporaPlayheadRingBrush" Color="#A6000000" />
+            <SolidColorBrush x:Key="CliporaScrimBrush" Color="#99000000" />
+            <SolidColorBrush x:Key="CliporaDimBrush" Color="#852D2D2B" />
+
+            <SolidColorBrush x:Key="ToolTipBackgroundBrush" Color="#F1F0EC" />
+            <SolidColorBrush x:Key="ToolTipForegroundBrush" Color="#2D2D2B" />
+            <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#F1F0EC" />
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="#2D2D2B" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#3D3D3A" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#3D3D3A" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#82817A" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#82817A" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#82817A" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#2D2D2B" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#82817A" />
+            <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#F1F0EC" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="CliporaWellBrush" Color="#C2C3BF" />
+            <SolidColorBrush x:Key="CliporaBodyBrush" Color="#D9DAD7" />
+            <SolidColorBrush x:Key="CliporaControlBrush" Color="#C7C8C4" />
+            <SolidColorBrush x:Key="CliporaLineBrush" Color="#696A64" />
+            <SolidColorBrush x:Key="CliporaTextBrush" Color="#191A18" />
+            <SolidColorBrush x:Key="CliporaTextSecondaryBrush" Color="#4B4C48" />
+            <SolidColorBrush x:Key="CliporaWaveBrush" Color="#8F908A" />
+            <SolidColorBrush x:Key="CliporaFragmentBrush" Color="#12694A" />
+            <SolidColorBrush x:Key="CliporaFragmentActiveBrush" Color="#0C5439" />
+            <SolidColorBrush x:Key="CliporaOnFragmentBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="CliporaPlayheadBrush" Color="#191A18" />
+            <SolidColorBrush x:Key="CliporaPlayheadRingBrush" Color="#CCFFFFFF" />
+            <SolidColorBrush x:Key="CliporaScrimBrush" Color="#8C282926" />
+            <SolidColorBrush x:Key="CliporaDimBrush" Color="#80D9DAD7" />
+
+            <SolidColorBrush x:Key="ToolTipBackgroundBrush" Color="#191A18" />
+            <SolidColorBrush x:Key="ToolTipForegroundBrush" Color="#D9DAD7" />
+            <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#191A18" />
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="#D9DAD7" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#C7C8C4" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#C7C8C4" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#696A64" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#696A64" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#696A64" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#D9DAD7" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#696A64" />
+            <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#191A18" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="CliporaWellBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CliporaBodyBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CliporaControlBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="CliporaLineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="CliporaTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="CliporaTextSecondaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="CliporaWaveBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CliporaFragmentBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="CliporaFragmentActiveBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+            <SolidColorBrush x:Key="CliporaOnFragmentBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="CliporaPlayheadBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="CliporaPlayheadRingBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CliporaScrimBrush" Color="#99000000" />
+            <SolidColorBrush x:Key="CliporaDimBrush" Color="#99000000" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <CornerRadius x:Key="CliporaRadiusControl">2</CornerRadius>
+    <CornerRadius x:Key="CliporaRadiusWindow">8</CornerRadius>
+
+    <FontFamily x:Key="CliporaFontRegular">ms-appx:///Assets/Fonts/FiraSansCondensed-Regular.ttf#Fira Sans Condensed</FontFamily>
+    <FontFamily x:Key="CliporaFontMedium">ms-appx:///Assets/Fonts/FiraSansCondensed-Medium.ttf#Fira Sans Condensed</FontFamily>
+    <FontFamily x:Key="CliporaFontSemiBold">ms-appx:///Assets/Fonts/FiraSansCondensed-SemiBold.ttf#Fira Sans Condensed</FontFamily>
+    <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/FiraSansCondensed-Regular.ttf#Fira Sans Condensed</FontFamily>
+</ResourceDictionary>

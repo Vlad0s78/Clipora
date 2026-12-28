@@ -4,7 +4,7 @@ namespace Clipora.App.Services;
 
 /// <summary>
 /// Показывает ход операции на кнопке приложения в панели задач Windows.
-/// Ошибки COM намеренно не всплывают: индикатор не должен ломать саму операцию.
+/// Ни одна ошибка не всплывает: панели задач может не быть вовсе, а сохранение от неё не зависит.
 /// </summary>
 public sealed class TaskbarProgressService : ITaskbarProgressService
 {
@@ -30,7 +30,7 @@ public sealed class TaskbarProgressService : ITaskbarProgressService
             taskbarList.SetProgressState(App.WindowHandle, TaskbarProgressState.Normal);
             taskbarList.SetProgressValue(App.WindowHandle, value, ProgressScale);
         }
-        catch (COMException)
+        catch (Exception)
         {
             _isUnavailable = true;
         }
@@ -48,7 +48,7 @@ public sealed class TaskbarProgressService : ITaskbarProgressService
         {
             taskbarList.SetProgressState(App.WindowHandle, TaskbarProgressState.NoProgress);
         }
-        catch (COMException)
+        catch (Exception)
         {
             _isUnavailable = true;
         }
@@ -79,7 +79,7 @@ public sealed class TaskbarProgressService : ITaskbarProgressService
             _taskbarList = taskbarList;
             return _taskbarList;
         }
-        catch (Exception exception) when (exception is COMException or InvalidCastException or NotSupportedException)
+        catch (Exception)
         {
             _isUnavailable = true;
             return null;

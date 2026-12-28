@@ -57,12 +57,10 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "explorerintegration"; Description: "{cm:ExplorerIntegrationTask}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [CustomMessages]
-english.ExplorerIntegrationTask=Add Clipora commands to File Explorer for supported videos
-russian.ExplorerIntegrationTask=Добавить команды Clipora в Проводник для поддерживаемых видео
-english.ExplorerOpenLabel=Open in Clipora
-russian.ExplorerOpenLabel=Открыть в Clipora
-english.ExplorerCompressLabel=Compress with Clipora
-russian.ExplorerCompressLabel=Сжать с помощью Clipora
+english.ExplorerIntegrationTask=Add “Trim in Clipora” to the File Explorer menu for videos
+russian.ExplorerIntegrationTask=Добавить «Обрезать в Clipora» в меню Проводника для видео
+english.ExplorerOpenLabel=Trim in Clipora
+russian.ExplorerOpenLabel=Обрезать в Clipora
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -75,43 +73,57 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: deskto
 [Registry]
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp4\shell\Clipora.Open"; ValueType: string; ValueName: ""; ValueData: "{cm:ExplorerOpenLabel}"; Tasks: explorerintegration; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp4\shell\Clipora.Open"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\{#AppExeName}"",0"; Tasks: explorerintegration
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp4\shell\Clipora.Open"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Single"; Tasks: explorerintegration
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp4\shell\Clipora.Open"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"; Tasks: explorerintegration
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp4\shell\Clipora.Open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""; Tasks: explorerintegration
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp4\shell\Clipora.Compress"; ValueType: string; ValueName: ""; ValueData: "{cm:ExplorerCompressLabel}"; Tasks: explorerintegration; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp4\shell\Clipora.Compress"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\{#AppExeName}"",0"; Tasks: explorerintegration
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp4\shell\Clipora.Compress"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Single"; Tasks: explorerintegration
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mp4\shell\Clipora.Compress\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" --compress ""%1"""; Tasks: explorerintegration
 
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mkv\shell\Clipora.Open"; ValueType: string; ValueName: ""; ValueData: "{cm:ExplorerOpenLabel}"; Tasks: explorerintegration; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mkv\shell\Clipora.Open"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\{#AppExeName}"",0"; Tasks: explorerintegration
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mkv\shell\Clipora.Open"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Single"; Tasks: explorerintegration
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mkv\shell\Clipora.Open"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"; Tasks: explorerintegration
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mkv\shell\Clipora.Open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""; Tasks: explorerintegration
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mkv\shell\Clipora.Compress"; ValueType: string; ValueName: ""; ValueData: "{cm:ExplorerCompressLabel}"; Tasks: explorerintegration; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mkv\shell\Clipora.Compress"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\{#AppExeName}"",0"; Tasks: explorerintegration
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mkv\shell\Clipora.Compress"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Single"; Tasks: explorerintegration
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mkv\shell\Clipora.Compress\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" --compress ""%1"""; Tasks: explorerintegration
 
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mov\shell\Clipora.Open"; ValueType: string; ValueName: ""; ValueData: "{cm:ExplorerOpenLabel}"; Tasks: explorerintegration; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mov\shell\Clipora.Open"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\{#AppExeName}"",0"; Tasks: explorerintegration
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mov\shell\Clipora.Open"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Single"; Tasks: explorerintegration
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mov\shell\Clipora.Open"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"; Tasks: explorerintegration
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mov\shell\Clipora.Open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""; Tasks: explorerintegration
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mov\shell\Clipora.Compress"; ValueType: string; ValueName: ""; ValueData: "{cm:ExplorerCompressLabel}"; Tasks: explorerintegration; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mov\shell\Clipora.Compress"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\{#AppExeName}"",0"; Tasks: explorerintegration
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mov\shell\Clipora.Compress"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Single"; Tasks: explorerintegration
-Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.mov\shell\Clipora.Compress\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" --compress ""%1"""; Tasks: explorerintegration
+
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.avi\shell\Clipora.Open"; ValueType: string; ValueName: ""; ValueData: "{cm:ExplorerOpenLabel}"; Tasks: explorerintegration; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.avi\shell\Clipora.Open"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\{#AppExeName}"",0"; Tasks: explorerintegration
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.avi\shell\Clipora.Open"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"; Tasks: explorerintegration
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.avi\shell\Clipora.Open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""; Tasks: explorerintegration
+
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.webm\shell\Clipora.Open"; ValueType: string; ValueName: ""; ValueData: "{cm:ExplorerOpenLabel}"; Tasks: explorerintegration; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.webm\shell\Clipora.Open"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\{#AppExeName}"",0"; Tasks: explorerintegration
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.webm\shell\Clipora.Open"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"; Tasks: explorerintegration
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.webm\shell\Clipora.Open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""; Tasks: explorerintegration
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(AppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+{ Пункт «Сжать с помощью Clipora» был только в версии 0.2.0 и раньше. }
+procedure DeleteLegacyExplorerKeys;
+begin
+  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\SystemFileAssociations\.mp4\shell\Clipora.Compress');
+  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\SystemFileAssociations\.mkv\shell\Clipora.Compress');
+  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\SystemFileAssociations\.mov\shell\Clipora.Compress');
+  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\SystemFileAssociations\.avi\shell\Clipora.Compress');
+  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\SystemFileAssociations\.webm\shell\Clipora.Compress');
+end;
+
 procedure DeleteOwnedExplorerKeys;
 begin
+  DeleteLegacyExplorerKeys;
   RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\SystemFileAssociations\.mp4\shell\Clipora.Open');
-  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\SystemFileAssociations\.mp4\shell\Clipora.Compress');
   RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\SystemFileAssociations\.mkv\shell\Clipora.Open');
-  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\SystemFileAssociations\.mkv\shell\Clipora.Compress');
   RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\SystemFileAssociations\.mov\shell\Clipora.Open');
-  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\SystemFileAssociations\.mov\shell\Clipora.Compress');
+  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\SystemFileAssociations\.avi\shell\Clipora.Open');
+  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\SystemFileAssociations\.webm\shell\Clipora.Open');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssInstall then
+    DeleteLegacyExplorerKeys;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

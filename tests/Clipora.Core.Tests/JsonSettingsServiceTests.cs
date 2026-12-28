@@ -284,6 +284,28 @@ public sealed class JsonSettingsServiceTests : IDisposable
         Assert.Equal(expected, await service.LoadAsync(CancellationToken.None));
     }
 
+    // Прежние версии отвергают файл с незнакомыми полями, поэтому обычные значения новых полей не записываются.
+    [Fact]
+    public async Task SaveAsync_WritesNewFieldsOnlyWhenTheyDiffer()
+    {
+        JsonSettingsService service = CreateService();
+        await service.SaveAsync(new AppSettings(), CancellationToken.None);
+        string plain = await File.ReadAllTextAsync(GetSettingsPath());
+        Assert.DoesNotContain("quality", plain, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("snapping", plain, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("playForward", plain, StringComparison.OrdinalIgnoreCase);
+
+        AppSettings changed = new()
+        {
+            Quality = QualityLevel.Smaller,
+            IsSnappingDisabled = true,
+            IsPreviewMuted = true,
+            TrimShortcuts = TrimShortcutBindings.Default with { PlayForward = new ShortcutGesture(ShortcutKey.F5) },
+        };
+        await service.SaveAsync(changed, CancellationToken.None);
+        Assert.Equal(changed, await service.LoadAsync(CancellationToken.None));
+    }
+
     [Fact]
     public async Task LoadAsync_DropsUndersizedWindowLayoutAndKeepsOtherSettings()
     {

@@ -1,26 +1,26 @@
 {
   "schemaVersion": 2,
-  "verifiedOn": "2026-08-09",
+  "verifiedOn": "2026-12-29",
   "provider": {
     "name": "BtbN FFmpeg Builds",
     "repositoryUrl": "https://github.com/BtbN/FFmpeg-Builds",
-    "buildCommit": "2437e7b868da3c11872367b15f3c613b87c24819",
-    "buildCommitUrl": "https://github.com/BtbN/FFmpeg-Builds/commit/2437e7b868da3c11872367b15f3c613b87c24819"
+    "buildCommit": "a99e8230eae00d1cee38f23076a7a1f55cd984e2",
+    "buildCommitUrl": "https://github.com/BtbN/FFmpeg-Builds/commit/a99e8230eae00d1cee38f23076a7a1f55cd984e2"
   },
   "archive": {
     "fileName": "ffmpeg-n8.1.2-34-g9b6c8969e0-win64-lgpl-8.1.zip",
-    "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-08-09-13-03/ffmpeg-n8.1.2-34-g9b6c8969e0-win64-lgpl-8.1.zip",
-    "releaseTag": "autobuild-2026-08-09-13-03",
-    "sha256": "6B4EDFF47F121D2ED218B1B19D17F67AED08F9F1C9CBCEE576FD0548A748C412"
+    "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-07-31-14-10/ffmpeg-n8.1.2-34-g9b6c8969e0-win64-lgpl-8.1.zip",
+    "releaseTag": "autobuild-2026-07-31-14-10",
+    "sha256": "089E4169E93B2B3F3ACBFCED3C0704D24276A225641BDDA04D796D28B07A2A38"
   },
   "package": {
-    "versionLabel": "n8.1.2-34-g9b6c8969e0-20260809",
+    "versionLabel": "n8.1.2-34-g9b6c8969e0-20260731",
     "architecture": "x86-64",
     "linkage": "static executables used as separate child processes",
     "licenseExpression": "LGPL-3.0-or-later",
     "licensePathInArchive": "ffmpeg-n8.1.2-34-g9b6c8969e0-win64-lgpl-8.1/LICENSE.txt",
     "licenseSha256": "DA7EABB7BAFDF7D3AE5E9F223AA5BDC1EECE45AC569DC21B3B037520B4464768",
-    "providerReadmeUrl": "https://raw.githubusercontent.com/BtbN/FFmpeg-Builds/2437e7b868da3c11872367b15f3c613b87c24819/README.md",
+    "providerReadmeUrl": "https://raw.githubusercontent.com/BtbN/FFmpeg-Builds/a99e8230eae00d1cee38f23076a7a1f55cd984e2/README.md",
     "providerReadmeSha256": "1ED4437797363166CB9D04B8342987BAB307874E2CE238B78BEE585D963D92E0"
   },
   "binaries": [
@@ -28,15 +28,15 @@
       "name": "ffmpeg.exe",
       "pathInArchive": "ffmpeg-n8.1.2-34-g9b6c8969e0-win64-lgpl-8.1/bin/ffmpeg.exe",
       "repositoryInputPath": "ffmpeg/ffmpeg.exe",
-      "size": 113768448,
-      "sha256": "014876A2FA881DA5493EAB66AE948DF6EFC007B43AC3C6B3AA40E4B567FA7D98"
+      "size": 113536512,
+      "sha256": "6099366F31293CDC6C283EA44FFB32F07E3139CD0CAF6D0DB652A7D064D089CB"
     },
     {
       "name": "ffprobe.exe",
       "pathInArchive": "ffmpeg-n8.1.2-34-g9b6c8969e0-win64-lgpl-8.1/bin/ffprobe.exe",
       "repositoryInputPath": "ffmpeg/ffprobe.exe",
-      "size": 113562624,
-      "sha256": "9E5BFB787E3BC09136DFF3373CB92982845FC7609FC76D36955757A100B6623C"
+      "size": 113330688,
+      "sha256": "4C2F730969C9551AEC21C5CA07EB73F63BB0920204C9CD6C9A6E7BE6BE0458D2"
     }
   ],
   "sourceIdentification": {
@@ -44,12 +44,12 @@
     "ffmpegCommitUrl": "https://github.com/FFmpeg/FFmpeg/commit/9b6c8969e05b4f0b29f0f85cd501be6b3e582e6b",
     "ffmpegSourceArchive": "ffmpeg-source-9b6c8969e05b4f0b29f0f85cd501be6b3e582e6b.zip",
     "ffmpegSourceArchiveSha256": "696DC2DA356A4D92F8A5D113E426E105896B66915EA54FE1724DD9029FF66FC0",
-    "buildScriptsArchive": "ffmpeg-build-scripts-2437e7b868da3c11872367b15f3c613b87c24819.zip",
-    "buildScriptsArchiveSha256": "1055D03392E823E2D62C08F2924EC0489B6C82EC2DEBB7191309C5AE7A5070F4",
+    "buildScriptsArchive": "ffmpeg-build-scripts-a99e8230eae00d1cee38f23076a7a1f55cd984e2.zip",
+    "buildScriptsArchiveSha256": "32BD407C060E53737D5DB008E75F52E5B8D63ADFE98490BE3C044FA5E3628CCD",
     "ffmpegSourceArchiveUrl": "https://github.com/FFmpeg/FFmpeg/archive/9b6c8969e05b4f0b29f0f85cd501be6b3e582e6b.zip",
-    "buildScriptsArchiveUrl": "https://github.com/BtbN/FFmpeg-Builds/archive/2437e7b868da3c11872367b15f3c613b87c24819.zip"
+    "buildScriptsArchiveUrl": "https://github.com/BtbN/FFmpeg-Builds/archive/a99e8230eae00d1cee38f23076a7a1f55cd984e2.zip"
   },
-  "buildConfiguration": "--prefix=/ffbuild/prefix --pkg-config-flags=--static --pkg-config=pkg-config --cross-prefix=x86_64-w64-mingw32- --arch=x86_64 --target-os=mingw32 --enable-version3 --disable-debug --disable-w32threads --enable-pthreads --enable-iconv --enable-zlib --enable-libxml2 --enable-libvmaf --enable-fontconfig --enable-libharfbuzz --enable-libfreetype --enable-libfribidi --enable-vulkan --enable-libshaderc --enable-libvorbis --disable-libxcb --disable-xlib --disable-libpulse --enable-gmp --enable-lzma --enable-liblcevc-dec --enable-opencl --enable-amf --enable-libaom --enable-libaribb24 --disable-avisynth --enable-chromaprint --enable-libdav1d --disable-libdavs2 --disable-libdvdread --disable-libdvdnav --disable-libfdk-aac --enable-ffnvcodec --enable-cuda-llvm --disable-frei0r --enable-libgme --enable-libkvazaar --enable-libaribcaption --enable-libass --enable-libbluray --enable-libjxl --enable-libmp3lame --enable-libopus --enable-libplacebo --enable-librist --enable-libssh --enable-libtheora --enable-libvpx --enable-libwebp --enable-libzmq --enable-lv2 --enable-libvpl --enable-openal --enable-liboapv --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libopenh264 --enable-libopenjpeg --enable-libopenmpt --enable-librav1e --disable-librubberband --enable-schannel --enable-sdl2 --enable-libsnappy --enable-libsoxr --enable-libsrt --enable-libsvtav1 --enable-libtwolame --enable-libuavs3d --disable-libdrm --enable-vaapi --disable-libvidstab --enable-libvvenc --disable-whisper --disable-libx264 --disable-libx265 --disable-libxavs2 --disable-libxvid --enable-libzimg --enable-libzvbi --extra-cflags=-DLIBTWOLAME_STATIC --extra-cxxflags= --extra-libs=-lgomp --extra-ldflags=-pthread --extra-ldexeflags= --cc=x86_64-w64-mingw32-gcc --cxx=x86_64-w64-mingw32-g++ --ar=x86_64-w64-mingw32-gcc-ar --ranlib=x86_64-w64-mingw32-gcc-ranlib --nm=x86_64-w64-mingw32-gcc-nm --extra-version=20260809",
+  "buildConfiguration": "--prefix=/ffbuild/prefix --pkg-config-flags=--static --pkg-config=pkg-config --cross-prefix=x86_64-w64-mingw32- --arch=x86_64 --target-os=mingw32 --enable-version3 --disable-debug --disable-w32threads --enable-pthreads --enable-iconv --enable-zlib --enable-libxml2 --enable-libvmaf --enable-fontconfig --enable-libharfbuzz --enable-libfreetype --enable-libfribidi --enable-vulkan --enable-libshaderc --enable-libvorbis --disable-libxcb --disable-xlib --disable-libpulse --enable-gmp --enable-lzma --enable-liblcevc-dec --enable-opencl --enable-amf --enable-libaom --enable-libaribb24 --disable-avisynth --enable-chromaprint --enable-libdav1d --disable-libdavs2 --disable-libdvdread --disable-libdvdnav --disable-libfdk-aac --enable-ffnvcodec --enable-cuda-llvm --disable-frei0r --enable-libgme --enable-libkvazaar --enable-libaribcaption --enable-libass --enable-libbluray --enable-libjxl --enable-libmp3lame --enable-libopus --enable-libplacebo --enable-librist --enable-libssh --enable-libtheora --enable-libvpx --enable-libwebp --enable-libzmq --enable-lv2 --enable-libvpl --enable-openal --enable-liboapv --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libopenh264 --enable-libopenjpeg --enable-libopenmpt --enable-librav1e --disable-librubberband --enable-schannel --enable-sdl2 --enable-libsnappy --enable-libsoxr --enable-libsrt --enable-libsvtav1 --enable-libtwolame --enable-libuavs3d --disable-libdrm --enable-vaapi --disable-libvidstab --enable-libvvenc --disable-whisper --disable-libx264 --disable-libx265 --disable-libxavs2 --disable-libxvid --enable-libzimg --enable-libzvbi --extra-cflags=-DLIBTWOLAME_STATIC --extra-cxxflags= --extra-libs=-lgomp --extra-ldflags=-pthread --extra-ldexeflags= --cc=x86_64-w64-mingw32-gcc --cxx=x86_64-w64-mingw32-g++ --ar=x86_64-w64-mingw32-gcc-ar --ranlib=x86_64-w64-mingw32-gcc-ranlib --nm=x86_64-w64-mingw32-gcc-nm --extra-version=20260731",
   "enabledExternalLibraries": [
     "libaom",
     "libaribb24",

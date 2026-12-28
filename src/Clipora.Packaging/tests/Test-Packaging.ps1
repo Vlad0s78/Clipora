@@ -51,6 +51,21 @@ foreach ($requiredPattern in @(
     Assert-True -Condition $iss.Contains($requiredPattern, [System.StringComparison]::Ordinal) -Message "Clipora.iss: отсутствует $requiredPattern"
 }
 
+# Список форматов установщика обязан совпадать со списком самого приложения.
+$integrationSource = Get-Content -LiteralPath (Join-Path $repositoryRoot 'src\Clipora.Shell\ExplorerIntegrationService.cs') -Raw -Encoding UTF8
+$extensionList = [regex]::Match($integrationSource, 'SupportedExtensions = \[(?<list>[^\]]+)\]').Groups['list'].Value
+$extensions = @([regex]::Matches($extensionList, '"(?<ext>\.\w+)"') | ForEach-Object { $_.Groups['ext'].Value })
+Assert-True -Condition ($extensions.Count -gt 0) -Message 'Не удалось прочитать SupportedExtensions из ExplorerIntegrationService.cs.'
+foreach ($extension in $extensions) {
+    $openKey = "Software\Classes\SystemFileAssociations\$extension\shell\Clipora.Open"
+    Assert-True -Condition $iss.Contains("Subkey: `"$openKey\command`"", [System.StringComparison]::Ordinal) -Message "Clipora.iss: не регистрируется $openKey"
+    # Пункт Clipora.Compress остался от версий до 0.3: он больше не создаётся, но должен удаляться.
+    foreach ($verb in 'Clipora.Open', 'Clipora.Compress') {
+        $key = "Software\Classes\SystemFileAssociations\$extension\shell\$verb"
+        Assert-True -Condition $iss.Contains("RegDeleteKeyIncludingSubkeys(HKCU, '$key')", [System.StringComparison]::Ordinal) -Message "Clipora.iss: при удалении остаётся $key"
+    }
+}
+
 $temporaryRoot = Join-Path ([System.IO.Path]::GetTempPath()) "clipora-packaging-$([Guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Path $temporaryRoot -Force | Out-Null
 try {

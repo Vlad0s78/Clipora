@@ -203,6 +203,7 @@ public sealed class JsonSettingsService : ISettingsService
     private static bool IsSupported(AppSettings settings)
     {
         return Enum.IsDefined(settings.OutputMode)
+            && Enum.IsDefined(settings.Quality)
             && settings.Language is null or "ru-RU" or "en-US";
     }
 

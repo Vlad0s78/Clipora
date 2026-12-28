@@ -1,7 +1,8 @@
-using System.Globalization;
+using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
-using Clipora.App.ViewModels;
+using Clipora.App.Localization;
 using Clipora.App.Services;
+using Clipora.App.ViewModels;
 using Clipora.Core;
 using Clipora.Core.Interfaces;
 using Clipora.Core.Models;
@@ -14,7 +15,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
-using Microsoft.Windows.ApplicationModel.Resources;
 using Microsoft.Windows.Globalization;
 using Serilog;
 
@@ -22,6 +22,10 @@ namespace Clipora.App;
 
 public partial class App : Application
 {
+    // Проводник запускает по процессу на каждый выделенный файл, и часть запросов приходит раньше готового окна.
+    private static readonly ConcurrentQueue<CliporaLaunchRequest> PendingRequests = new();
+    private static bool s_isReady;
+
     public static Window Window { get; private set; } = null!;
 
     public static Microsoft.UI.Dispatching.DispatcherQueue DispatcherQueue { get; private set; } = null!;
@@ -29,6 +33,12 @@ public partial class App : Application
     public static IServiceProvider Services { get; private set; } = null!;
 
     public static nint WindowHandle => WinRT.Interop.WindowNative.GetWindowHandle(Window);
+
+    public static T GetService<T>()
+        where T : notnull
+    {
+        return Services.GetRequiredService<T>();
+    }
 
     public App()
     {
@@ -54,26 +64,23 @@ public partial class App : Application
                 launchRequest = CliporaLaunchRequest.Empty;
             }
 
-            AppSettings settings = await Services
-                .GetRequiredService<ISettingsService>()
-                .LoadAsync(CancellationToken.None);
-            ITrimShortcutService shortcutService = Services.GetRequiredService<ITrimShortcutService>();
-            if (!shortcutService.TryApply(settings.TrimShortcuts, out TrimShortcutValidationError shortcutError))
+            SettingsStore settings = GetService<SettingsStore>();
+            await settings.LoadAsync();
+            if (!GetService<ITrimShortcutService>().TryApply(
+                    settings.Current.TrimShortcuts,
+                    out TrimShortcutValidationError shortcutError))
             {
-                logger.LogWarning(
-                    "Настройки горячих клавиш не применены: {ValidationError}",
-                    shortcutError);
+                logger.LogWarning("Настройки горячих клавиш не применены: {ValidationError}", shortcutError);
             }
+
             string language = LanguagePolicy.Resolve(
-                settings.Language,
+                settings.Current.Language,
                 Windows.System.UserProfile.GlobalizationPreferences.Languages);
             ApplicationLanguages.PrimaryLanguageOverride = language;
-            CultureInfo culture = CultureInfo.GetCultureInfo(language);
-            CultureInfo.DefaultThreadCurrentCulture = culture;
-            CultureInfo.DefaultThreadCurrentUICulture = culture;
-            CultureInfo.CurrentCulture = culture;
-            CultureInfo.CurrentUICulture = culture;
+            Loc.SetLanguage(language);
             InitializeComponent();
+            WorkspaceViewModel workspace = GetService<WorkspaceViewModel>();
+            workspace.ApplySettings(settings.Current);
 
             AppVersionInfo versionInfo = Services.GetRequiredService<AppVersionInfo>();
             var tools = Services.GetRequiredService<IBundledToolResolver>().Resolve();
@@ -88,24 +95,50 @@ public partial class App : Application
             DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
             Window.Closed += (_, _) =>
             {
-                Services.GetRequiredService<MainPageViewModel>().Dispose();
+                workspace.Dispose();
                 Log.CloseAndFlush();
                 Exit();
             };
             Window.Activate();
             StartEncoderWarmup(logger);
 
-            await Services
-                .GetRequiredService<MainPageViewModel>()
-                .HandleLaunchRequestAsync(launchRequest, CancellationToken.None);
+            s_isReady = true;
+            PendingRequests.Enqueue(launchRequest);
+            await HandlePendingRequestsAsync();
         }
         catch (Exception exception)
         {
             logger.LogCritical(exception, "Не удалось запустить Clipora.");
             Log.CloseAndFlush();
-            throw;
+            ShowStartupError(exception);
+
+            // Исключение из этого метода не завершает процесс: он остался бы в фоне без окна.
+            Environment.Exit(1);
         }
     }
+
+    private static void ShowStartupError(Exception exception)
+    {
+        const uint errorIcon = 0x10;
+        const uint bringToFront = 0x10000;
+        string message;
+        try
+        {
+            message = exception is FileNotFoundException { FileName: { } path }
+                ? Loc.F("StartupErrorFile", Path.GetFileName(path))
+                : Loc.F("StartupErrorUnknown", exception.Message);
+        }
+        catch (Exception)
+        {
+            // Не прочитались даже тексты интерфейса.
+            message = exception.Message;
+        }
+
+        _ = MessageBox(0, message, "Clipora", errorIcon | bringToFront);
+    }
+
+    [DllImport("User32.dll", EntryPoint = "MessageBoxW", CharSet = CharSet.Unicode)]
+    private static extern int MessageBox(nint owner, string text, string caption, uint type);
 
     /// <summary>
     /// Обрабатывает запуск второго экземпляра: файл открывается в уже работающем окне.
@@ -119,36 +152,58 @@ public partial class App : Application
             return;
         }
 
+        // Первый аргумент строки активации — путь к самому приложению.
+        string[] arguments = CommandLineArguments.Split(commandLine).Skip(1).ToArray();
+        if (!CliporaCommandLine.TryParse(
+                arguments,
+                out CliporaLaunchRequest launchRequest,
+                out CliporaCommandLineError commandLineError))
+        {
+            GetService<ILogger<App>>().LogWarning(
+                "Аргументы повторного запуска отклонены: {CommandLineError}.",
+                commandLineError);
+            return;
+        }
+
+        PendingRequests.Enqueue(launchRequest);
         DispatcherQueue?.TryEnqueue(async () =>
         {
-            ILogger<App> logger = Services.GetRequiredService<ILogger<App>>();
-
-            try
-            {
-                BringWindowToFront();
-
-                // Первый аргумент строки активации — путь к самому приложению.
-                string[] arguments = CommandLineArguments.Split(commandLine).Skip(1).ToArray();
-                if (!CliporaCommandLine.TryParse(
-                        arguments,
-                        out CliporaLaunchRequest launchRequest,
-                        out CliporaCommandLineError commandLineError))
-                {
-                    logger.LogWarning(
-                        "Аргументы повторного запуска отклонены: {CommandLineError}.",
-                        commandLineError);
-                    return;
-                }
-
-                await Services
-                    .GetRequiredService<MainPageViewModel>()
-                    .HandleLaunchRequestAsync(launchRequest, CancellationToken.None);
-            }
-            catch (Exception exception)
-            {
-                logger.LogError(exception, "Не удалось обработать повторный запуск Clipora.");
-            }
+            BringWindowToFront();
+            await HandlePendingRequestsAsync();
         });
+    }
+
+    // Запросы, накопившиеся вместе, открываются одной очередью файлов.
+    private static async Task HandlePendingRequestsAsync()
+    {
+        if (!s_isReady)
+        {
+            return;
+        }
+
+        try
+        {
+            List<string> paths = [];
+            bool compresses = false;
+            while (PendingRequests.TryDequeue(out CliporaLaunchRequest? request))
+            {
+                if (request.VideoPath is { } path)
+                {
+                    paths.Add(path);
+                    compresses |= request.Action is CliporaLaunchAction.Compress;
+                }
+            }
+
+            WorkspaceViewModel workspace = GetService<WorkspaceViewModel>();
+            if (paths.Count > 0 && await workspace.OpenAsync(paths, append: true) && compresses)
+            {
+                await workspace.SaveCommand.ExecuteAsync(null);
+            }
+        }
+        catch (Exception exception)
+        {
+            GetService<ILogger<App>>().LogError(exception, "Не удалось открыть переданный файл.");
+        }
     }
 
     private static void BringWindowToFront()
@@ -178,9 +233,20 @@ public partial class App : Application
         {
             try
             {
-                await Services
+                IReadOnlyList<EncoderCapability> encoders = await Services
                     .GetRequiredService<IEncoderDetector>()
                     .DetectAsync(CancellationToken.None);
+
+                // У каждого своя видеокарта: по этим строкам видно, что на ней доступно и почему выбран именно этот кодировщик.
+                foreach (EncoderCapability encoder in encoders)
+                {
+                    logger.LogInformation(
+                        "Кодировщик {Encoder}: доступен {IsAvailable}, упрощённые параметры {UsesBasicOptions}. {Diagnostic}",
+                        encoder.EncoderName,
+                        encoder.IsAvailable,
+                        encoder.UsesBasicOptions,
+                        encoder.Diagnostic);
+                }
             }
             catch (Exception exception)
             {
@@ -222,9 +288,13 @@ public partial class App : Application
         services.AddSingleton<ISettingsService>(_ => new JsonSettingsService(dataPaths.SettingsFilePath));
         services.AddSingleton<ITrimShortcutService, TrimShortcutService>();
         services.AddSingleton<IVideoProcessingService, VideoProcessingService>();
-        services.AddSingleton<IThumbnailService>(provider => new ThumbnailService(
+        services.AddSingleton<ISizeSampler, SizeSampler>();
+        services.AddSingleton<IWaveformService, WaveformService>();
+        services.AddSingleton<IFrameStripService>(provider => new FrameStripService(
             provider.GetRequiredService<IBundledToolResolver>(),
             dataPaths.ThumbnailCacheDirectory));
+        services.AddSingleton<SettingsStore>();
+        services.AddSingleton<IFileClipboard, FileClipboard>();
         services.AddSingleton<IVideoFilePicker, VideoFilePicker>();
         services.AddSingleton<IExplorerIntegrationService>(_ => dataPaths.IsPortable
             ? new DisabledExplorerIntegrationService()
@@ -233,11 +303,8 @@ public partial class App : Application
         services.AddSingleton<IOutputFileLauncher, OutputFileLauncher>();
         services.AddSingleton<ITaskbarProgressService, TaskbarProgressService>();
         services.AddSingleton<ILogFolderLauncher>(_ => new LogFolderLauncher(dataPaths.LogDirectory));
-        services.AddSingleton<IFFmpegVersionService, FFmpegVersionService>();
-        services.AddSingleton(_ => new ResourceLoader());
-        services.AddSingleton<MainPageViewModel>();
-        services.AddTransient<SettingsPageViewModel>();
-        services.AddTransient<AboutPageViewModel>();
+        services.AddSingleton<WorkspaceViewModel>();
+        services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<MainWindow>();
 
         return services.BuildServiceProvider();
