@@ -54,6 +54,11 @@ public sealed class OutputFileService : IOutputFileService
         }
     }
 
+    public long GetTemporaryFileSize(OutputFilePlan plan)
+    {
+        return new FileInfo(ValidatePlan(plan).TemporaryPath).Length;
+    }
+
     public Task FinalizeAsync(OutputFilePlan plan, CancellationToken cancellationToken)
     {
         ValidatedOutputFilePlan validatedPlan = ValidatePlan(plan);

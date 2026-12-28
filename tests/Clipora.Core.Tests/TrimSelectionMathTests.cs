@@ -34,21 +34,50 @@ public sealed class TrimSelectionMathTests
     }
 
     [Theory]
-    [InlineData(1d, 3d)]
-    [InlineData(3d, 3d)]
-    [InlineData(5d, 5d)]
-    [InlineData(7d, 7d)]
-    [InlineData(9d, 7d)]
-    [InlineData(double.NaN, 3d)]
-    public void ClampPositionToSelection_StaysInsideExactBoundaries(double value, double expected)
+    [InlineData(4d, 8d, 4d, 8d)]
+    [InlineData(8d, 6d, 8d, 10d)]
+    [InlineData(6d, 6d, 6d, 10d)]
+    public void SetStart_BeyondEnd_OpensSelectionUntilVideoEnd(
+        double position,
+        double end,
+        double expectedStart,
+        double expectedEnd)
     {
-        Assert.Equal(expected, TrimSelectionMath.ClampPositionToSelection(value, 3d, 7d, 10d));
+        Assert.Equal((expectedStart, expectedEnd), TrimSelectionMath.SetStart(position, end, 10d));
     }
 
-    [Fact]
-    public void ClampPositionToSelection_NormalizesReversedSelection()
+    [Theory]
+    [InlineData(8d, 4d, 4d, 8d)]
+    [InlineData(2d, 6d, 0d, 2d)]
+    public void SetEnd_BeforeStart_OpensSelectionFromVideoStart(
+        double position,
+        double start,
+        double expectedStart,
+        double expectedEnd)
     {
-        Assert.Equal(4d, TrimSelectionMath.ClampPositionToSelection(4d, 7d, 3d, 10d));
+        Assert.Equal((expectedStart, expectedEnd), TrimSelectionMath.SetEnd(position, start, 10d));
+    }
+
+    [Theory]
+    [InlineData(3d, 4d)]
+    [InlineData(5d, 5d)]
+    [InlineData(1d, 1d)]
+    [InlineData(9d, 9d)]
+    public void FollowSelection_MovesOnlyPlayheadThatWasInside(double playhead, double expected)
+    {
+        Assert.Equal(expected, TrimSelectionMath.FollowSelection(playhead, 3d, 7d, 4d, 7d));
+    }
+
+    [Theory]
+    [InlineData(7d, 3d)]
+    [InlineData(6.98d, 3d)]
+    [InlineData(10d, 3d)]
+    [InlineData(5d, 5d)]
+    [InlineData(1d, 1d)]
+    [InlineData(8d, 8d)]
+    public void ResolvePlaybackStart_RestartsOnlyAtTheEnd(double position, double expected)
+    {
+        Assert.Equal(expected, TrimSelectionMath.ResolvePlaybackStart(position, 3d, 7d, 10d));
     }
 
     [Fact]
@@ -56,12 +85,5 @@ public sealed class TrimSelectionMathTests
     {
         Assert.Equal("01:02.345", TrimSelectionMath.FormatTimestamp(TimeSpan.FromMilliseconds(62_345)));
         Assert.Equal("01:02:03.004", TrimSelectionMath.FormatTimestamp(new TimeSpan(0, 1, 2, 3, 4)));
-    }
-
-    [Fact]
-    public void FormatRulerLabel_UsesCompactClock()
-    {
-        Assert.Equal("01:30", TrimSelectionMath.FormatRulerLabel(90d));
-        Assert.Equal("01:01:01", TrimSelectionMath.FormatRulerLabel(3661d));
     }
 }

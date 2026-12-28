@@ -6,4 +6,6 @@ public sealed record EncodeJob(
     string FinalOutputPath,
     EncodeMode Mode,
     EncoderCapability? Encoder,
-    TrimRange? TrimRange);
+    TrimRange? TrimRange,
+    VideoFileInfo Source,
+    bool UseHardwareDecoding = false);

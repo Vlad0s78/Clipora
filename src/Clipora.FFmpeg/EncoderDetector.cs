@@ -198,6 +198,8 @@ public sealed class EncoderDetector : IEncoderDetector
             return Unavailable(encoderName, exception.Message);
         }
 
+        ChildProcessJob.Shared.Attach(process);
+
         Task<string> standardOutputTask = process.StandardOutput.ReadToEndAsync();
         Task<string> standardErrorTask = process.StandardError.ReadToEndAsync();
         using CancellationTokenSource timeout = new(ProbeTimeout);

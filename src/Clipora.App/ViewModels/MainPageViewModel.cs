@@ -34,6 +34,9 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
     private VideoLoadState _processingReturnState = VideoLoadState.Loaded;
     private EncodeMode _activeOperation = EncodeMode.Compress;
     private const int PosterDecodeWidth = 320;
+    private static readonly TimeSpan TrimHintDelay = TimeSpan.FromMilliseconds(250);
+    private CancellationTokenSource? _trimHintCancellation;
+    private TaskCompletionSource? _processingCompletion;
 
     [ObservableProperty]
     public partial bool IsEmpty { get; set; }
@@ -114,6 +117,9 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
     public partial bool ShowErrorBrowse { get; set; }
 
     [ObservableProperty]
+    public partial bool ShowErrorBack { get; set; }
+
+    [ObservableProperty]
     public partial string ProcessingFileName { get; set; } = string.Empty;
 
     [ObservableProperty]
@@ -189,6 +195,9 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
     public partial string TrimSelectionDurationText { get; set; } = string.Empty;
 
     [ObservableProperty]
+    public partial string TrimOnlyHintText { get; set; } = string.Empty;
+
+    [ObservableProperty]
     public partial IReadOnlyList<ThumbnailFrame> TimelineThumbnails { get; set; } = [];
 
     [ObservableProperty]
@@ -217,8 +226,24 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
         _resources = resources;
         _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
         _logger = logger;
+        TrimOnlyHintText = GetString("TrimOnlyHint");
         ResetProgress();
         SetState(VideoLoadState.Empty);
+    }
+
+    /// <summary>
+    /// Операция ещё идёт: закрытие окна сейчас прервало бы сохранение.
+    /// </summary>
+    public bool IsOperationRunning => Volatile.Read(ref _processingCancellation) is not null;
+
+    /// <summary>
+    /// Отменяет операцию и дожидается, пока FFmpeg завершится, а незаконченная копия будет удалена.
+    /// </summary>
+    public Task StopProcessingAsync()
+    {
+        Task completion = _processingCompletion?.Task ?? Task.CompletedTask;
+        CancelProcessing();
+        return completion;
     }
 
     public static bool IsSupportedFile(string? path)
@@ -492,6 +517,52 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
         TrimEndText = TrimSelectionMath.FormatTimestamp(TimeSpan.FromSeconds(end));
         TrimSelectionDurationText = TrimSelectionMath.FormatTimestamp(TimeSpan.FromSeconds(end - start));
         UpdateTrimPlayhead(TrimPlayheadSeconds);
+        _ = RefreshTrimOnlyHintAsync(TimeSpan.FromSeconds(start));
+    }
+
+    // Без перекодирования фрагмент начинается с ключевого кадра. О заметном сдвиге сообщается до запуска операции.
+    private async Task RefreshTrimOnlyHintAsync(TimeSpan start)
+    {
+        CancellationTokenSource hintCancellation = new();
+        Interlocked.Exchange(ref _trimHintCancellation, hintCancellation)?.Cancel();
+        VideoFileInfo? video = LoadedVideo;
+        TrimOnlyHintText = GetString("TrimOnlyHint");
+
+        try
+        {
+            if (video is null ||
+                start <= TimeSpan.Zero ||
+                !TrimAccuracyPolicy.StartsAtKeyframe(Path.GetExtension(video.Path)))
+            {
+                return;
+            }
+
+            await Task.Delay(TrimHintDelay, hintCancellation.Token);
+            TimeSpan? keyframe = await _ffprobeService.FindKeyframeBeforeAsync(
+                video.Path,
+                start,
+                hintCancellation.Token);
+            TimeSpan shift = TrimAccuracyPolicy.GetVisibleShift(start, keyframe);
+            if (shift > TimeSpan.Zero && ReferenceEquals(Volatile.Read(ref _trimHintCancellation), hintCancellation))
+            {
+                TrimOnlyHintText = string.Format(
+                    CultureInfo.CurrentCulture,
+                    GetString("TrimOnlyHintShiftedFormat"),
+                    shift.TotalSeconds);
+            }
+        }
+        catch (OperationCanceledException) when (hintCancellation.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Не удалось найти ключевой кадр для {VideoPath}.", video?.Path);
+        }
+        finally
+        {
+            Interlocked.CompareExchange(ref _trimHintCancellation, null, hintCancellation);
+            hintCancellation.Dispose();
+        }
     }
 
     public void UpdateTrimPlayhead(double seconds)
@@ -554,6 +625,8 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
             return;
         }
 
+        TaskCompletionSource processingCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _processingCompletion = processingCompletion;
         _activeOperation = mode;
         _processingReturnState = mode is EncodeMode.Compress
             ? VideoLoadState.Loaded
@@ -570,7 +643,7 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
             }
 
             CancelThumbnailGeneration();
-            PrepareOperationText(mode);
+            PrepareOperationText(mode, savesNextToSource: outputDirectory is null);
             ResetProgress();
             ProcessingFileName = FileName;
             SetState(VideoLoadState.Processing);
@@ -580,21 +653,31 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
 
             var progress = new Progress<EncodeProgress>(
                 value => ReportProgress(processingCancellation, value));
-            string outputPath = await _videoProcessingService.ProcessAsync(
-                video.Path,
+            VideoProcessingResult result = await _videoProcessingService.ProcessAsync(
+                video,
                 mode,
-                video.Duration,
                 trimRange,
                 outputDirectory,
-                progress: progress,
-                cancellationToken: processingCancellation.Token);
+                progress,
+                processingCancellation.Token);
 
             if (!ReferenceEquals(Volatile.Read(ref _processingCancellation), processingCancellation))
             {
                 return;
             }
 
-            long outputSizeBytes = new FileInfo(outputPath).Length;
+            long outputSizeBytes = result.OutputSizeBytes;
+            if (result.OutputPath is not { } outputPath)
+            {
+                _logger.LogInformation(
+                    "Сжатие не дало выигрыша для {VideoPath}: {SourceSize} -> {OutputSize} байт, копия не сохранена.",
+                    video.Path,
+                    video.FileSizeBytes,
+                    outputSizeBytes);
+                ShowNoSizeReduction(video.FileSizeBytes, outputSizeBytes);
+                return;
+            }
+
             OutputPath = outputPath;
             OriginalResultSizeText = FormatFileSize(video.FileSizeBytes);
             OutputResultSizeText = FormatFileSize(outputSizeBytes);
@@ -608,10 +691,12 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
                 ProgressValue);
             SetState(VideoLoadState.Success);
             _logger.LogInformation(
-                "Операция {Mode} завершена: {SourcePath} -> {OutputPath}",
+                "Операция {Mode} завершена: {SourcePath} -> {OutputPath}. Кодировщик: {Encoder}; декодирование на видеокарте: {HardwareDecoding}.",
                 mode,
                 video.Path,
-                outputPath);
+                outputPath,
+                result.EncoderName ?? "без перекодирования",
+                result.UsedHardwareDecoding);
         }
         catch (OperationCanceledException) when (processingCancellation.IsCancellationRequested)
         {
@@ -649,6 +734,7 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
 
             Interlocked.CompareExchange(ref _processingCancellation, null, processingCancellation);
             processingCancellation.Dispose();
+            processingCompletion.TrySetResult();
         }
     }
 
@@ -722,7 +808,7 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void PrepareOperationText(EncodeMode mode)
+    private void PrepareOperationText(EncodeMode mode, bool savesNextToSource)
     {
         string prefix = mode switch
         {
@@ -734,7 +820,9 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
         ProcessingTitle = GetString($"Operation{prefix}ProgressTitle");
         ProcessingProgressAutomationName = GetString($"Operation{prefix}ProgressAutomationName");
         ResultTitle = GetString($"Operation{prefix}SuccessTitle");
-        ResultDescription = GetString($"Operation{prefix}SuccessDescription");
+        ResultDescription = GetString(mode is EncodeMode.Compress && !savesNextToSource
+            ? "OperationCompressionSuccessCustomFolderDescription"
+            : $"Operation{prefix}SuccessDescription");
         OriginalResultSizeLabelText = GetString("ResultOriginalSizeLabel");
         OutputResultSizeLabelText = GetString(mode is EncodeMode.Compress
             ? "ResultCompressedSizeLabel"
@@ -1044,6 +1132,7 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
         ErrorDescription = GetString("UnsupportedVideoDescription");
         ShowErrorBrowse = true;
         ShowErrorRetry = false;
+        ShowErrorBack = false;
         SetState(VideoLoadState.Error);
     }
 
@@ -1053,6 +1142,7 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
         ErrorDescription = GetString("AnalyzeErrorDescription");
         ShowErrorBrowse = true;
         ShowErrorRetry = false;
+        ShowErrorBack = false;
         SetState(VideoLoadState.Error);
     }
 
@@ -1068,6 +1158,21 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
         ErrorDescription = GetString($"{prefix}ErrorDescription");
         ShowErrorBrowse = false;
         ShowErrorRetry = true;
+        ShowErrorBack = true;
+        SetState(VideoLoadState.Error);
+    }
+
+    private void ShowNoSizeReduction(long sourceSizeBytes, long outputSizeBytes)
+    {
+        ErrorTitle = GetString("CompressionUselessTitle");
+        ErrorDescription = string.Format(
+            CultureInfo.CurrentCulture,
+            GetString("CompressionUselessDescriptionFormat"),
+            FormatFileSize(outputSizeBytes),
+            FormatFileSize(sourceSizeBytes));
+        ShowErrorBrowse = true;
+        ShowErrorRetry = false;
+        ShowErrorBack = true;
         SetState(VideoLoadState.Error);
     }
 
@@ -1077,6 +1182,7 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
         ErrorDescription = GetString("OutputFolderErrorDescription");
         ShowErrorBrowse = false;
         ShowErrorRetry = true;
+        ShowErrorBack = true;
         SetState(VideoLoadState.Error);
     }
 
@@ -1099,6 +1205,7 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
         {
             ShowErrorBrowse = false;
             ShowErrorRetry = false;
+            ShowErrorBack = false;
         }
     }
 
@@ -1115,6 +1222,8 @@ public sealed partial class MainPageViewModel : ObservableObject, IDisposable
         CancellationTokenSource? thumbnails = Interlocked.Exchange(ref _thumbnailCancellation, null);
         thumbnails?.Cancel();
         thumbnails?.Dispose();
+
+        Interlocked.Exchange(ref _trimHintCancellation, null)?.Cancel();
     }
 
     private enum VideoLoadState

@@ -17,7 +17,11 @@ namespace Clipora.App;
 
 public sealed partial class MainPage : Page
 {
+    private static readonly TimeSpan PlayheadRefreshInterval = TimeSpan.FromMilliseconds(16);
+
     private MediaPlayer? _previewMediaPlayer;
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _playheadTimer;
+    private bool _stopsAtSelectionEnd;
     private readonly ITrimShortcutService _trimShortcutService;
 
     public MainPageViewModel ViewModel { get; }
@@ -164,6 +168,7 @@ public sealed partial class MainPage : Page
             return;
         }
 
+        _playheadTimer?.Stop();
         mediaPlayer.MediaOpened -= OnPreviewMediaOpened;
         mediaPlayer.MediaFailed -= OnPreviewMediaFailed;
         mediaPlayer.PlaybackSession.PositionChanged -= OnPreviewPositionChanged;
@@ -184,10 +189,9 @@ public sealed partial class MainPage : Page
                 return;
             }
 
-            double restoredSeconds = Math.Clamp(
+            double restoredSeconds = TrimSelectionMath.ClampPosition(
                 ViewModel.TrimPlayheadSeconds,
-                ViewModel.TrimStartSeconds,
-                ViewModel.TrimEndSeconds);
+                ViewModel.TrimDurationSeconds);
             TimeSpan restoredPosition = TimeSpan.FromSeconds(restoredSeconds);
             ViewModel.SetPreviewUnavailable(false);
             sender.PlaybackSession.Position = restoredPosition;
@@ -209,29 +213,60 @@ public sealed partial class MainPage : Page
 
     private void OnPreviewPositionChanged(MediaPlaybackSession sender, object args)
     {
-        TimeSpan position = sender.Position;
         DispatcherQueue.TryEnqueue(() =>
         {
-            MediaPlayer? mediaPlayer = _previewMediaPlayer;
-            if (mediaPlayer is null ||
-                !ReferenceEquals(mediaPlayer.PlaybackSession, sender) ||
-                !ViewModel.IsTrimEditor)
+            if (_previewMediaPlayer is { } mediaPlayer &&
+                ReferenceEquals(mediaPlayer.PlaybackSession, sender) &&
+                ViewModel.IsTrimEditor)
             {
-                return;
+                RefreshPlayheadFromPlayer(mediaPlayer);
             }
-
-            double seconds = position.TotalSeconds;
-            if (seconds >= ViewModel.TrimEndSeconds &&
-                mediaPlayer.PlaybackSession.PlaybackState is MediaPlaybackState.Playing)
-            {
-                mediaPlayer.Pause();
-                seconds = ViewModel.TrimEndSeconds;
-                mediaPlayer.PlaybackSession.Position = TimeSpan.FromSeconds(seconds);
-            }
-
-            ViewModel.UpdateTrimPlayhead(seconds);
-            SynchronizePreviewTransport(seconds);
         });
+    }
+
+    // Плеер сообщает позицию около четырёх раз в секунду, поэтому во время воспроизведения она читается по таймеру.
+    private void OnPlayheadTimerTick(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args)
+    {
+        if (_previewMediaPlayer is { } mediaPlayer && ViewModel.IsTrimEditor)
+        {
+            RefreshPlayheadFromPlayer(mediaPlayer);
+        }
+    }
+
+    private void SetPlayheadTimerActive(bool active)
+    {
+        if (!active)
+        {
+            _playheadTimer?.Stop();
+            return;
+        }
+
+        if (_playheadTimer is null)
+        {
+            _playheadTimer = DispatcherQueue.CreateTimer();
+            _playheadTimer.Interval = PlayheadRefreshInterval;
+            _playheadTimer.Tick += OnPlayheadTimerTick;
+        }
+
+        _playheadTimer.Start();
+    }
+
+    private void RefreshPlayheadFromPlayer(MediaPlayer mediaPlayer)
+    {
+        MediaPlaybackSession session = mediaPlayer.PlaybackSession;
+        double seconds = session.Position.TotalSeconds;
+        if (_stopsAtSelectionEnd &&
+            seconds >= ViewModel.TrimEndSeconds &&
+            session.PlaybackState is MediaPlaybackState.Playing)
+        {
+            _stopsAtSelectionEnd = false;
+            mediaPlayer.Pause();
+            seconds = ViewModel.TrimEndSeconds;
+            session.Position = TimeSpan.FromSeconds(seconds);
+        }
+
+        ViewModel.UpdateTrimPlayhead(seconds);
+        SynchronizePreviewTransport(seconds);
     }
 
     private void OnPreviewPlaybackStateChanged(MediaPlaybackSession sender, object args)
@@ -247,27 +282,26 @@ public sealed partial class MainPage : Page
             }
 
             UpdatePreviewPlaybackGlyph(sender.PlaybackState);
+            SetPlayheadTimerActive(sender.PlaybackState is MediaPlaybackState.Playing);
         });
     }
 
     private void OnTrimSelectionChanged(object sender, TrimSelectionChangedEventArgs e)
     {
+        double previousStart = ViewModel.TrimStartSeconds;
+        double previousEnd = ViewModel.TrimEndSeconds;
         ViewModel.UpdateTrimSelection(e.StartSeconds, e.EndSeconds);
-        MediaPlayer? mediaPlayer = _previewMediaPlayer;
-        if (mediaPlayer is null)
-        {
-            return;
-        }
 
-        double position = mediaPlayer.PlaybackSession.Position.TotalSeconds;
-        if (position < ViewModel.TrimStartSeconds || position > ViewModel.TrimEndSeconds)
+        double playhead = ViewModel.TrimPlayheadSeconds;
+        double target = TrimSelectionMath.FollowSelection(
+            playhead,
+            previousStart,
+            previousEnd,
+            ViewModel.TrimStartSeconds,
+            ViewModel.TrimEndSeconds);
+        if (target != playhead)
         {
-            double target = position < ViewModel.TrimStartSeconds
-                ? ViewModel.TrimStartSeconds
-                : ViewModel.TrimEndSeconds;
-            mediaPlayer.PlaybackSession.Position = TimeSpan.FromSeconds(target);
-            ViewModel.UpdateTrimPlayhead(target);
-            SynchronizePreviewTransport(target);
+            SeekPreview(target);
         }
     }
 
@@ -312,19 +346,19 @@ public sealed partial class MainPage : Page
         }
         else if (_trimShortcutService.Matches(TrimShortcutAction.SetStart, gesture))
         {
-            double start = TrimSelectionMath.ClampStart(
+            (double start, double end) = TrimSelectionMath.SetStart(
                 GetPreviewPositionSeconds(),
                 ViewModel.TrimEndSeconds,
                 ViewModel.TrimDurationSeconds);
-            ViewModel.UpdateTrimSelection(start, ViewModel.TrimEndSeconds);
+            ViewModel.UpdateTrimSelection(start, end);
         }
         else if (_trimShortcutService.Matches(TrimShortcutAction.SetEnd, gesture))
         {
-            double end = TrimSelectionMath.ClampEnd(
+            (double start, double end) = TrimSelectionMath.SetEnd(
                 GetPreviewPositionSeconds(),
                 ViewModel.TrimStartSeconds,
                 ViewModel.TrimDurationSeconds);
-            ViewModel.UpdateTrimSelection(ViewModel.TrimStartSeconds, end);
+            ViewModel.UpdateTrimSelection(start, end);
         }
         else
         {
@@ -349,11 +383,17 @@ public sealed partial class MainPage : Page
         }
 
         double position = mediaPlayer.PlaybackSession.Position.TotalSeconds;
-        if (position < ViewModel.TrimStartSeconds || position >= ViewModel.TrimEndSeconds)
+        double playbackStart = TrimSelectionMath.ResolvePlaybackStart(
+            position,
+            ViewModel.TrimStartSeconds,
+            ViewModel.TrimEndSeconds,
+            ViewModel.TrimDurationSeconds);
+        if (playbackStart != position)
         {
-            SeekPreview(ViewModel.TrimStartSeconds);
+            SeekPreview(playbackStart);
         }
 
+        _stopsAtSelectionEnd = playbackStart <= ViewModel.TrimEndSeconds;
         mediaPlayer.Play();
     }
 
@@ -371,6 +411,7 @@ public sealed partial class MainPage : Page
             _previewMediaPlayer.PlaybackSession.Position = TimeSpan.FromSeconds(position);
         }
 
+        _stopsAtSelectionEnd = position <= ViewModel.TrimEndSeconds;
         ViewModel.UpdateTrimPlayhead(position);
         SynchronizePreviewTransport(position);
     }

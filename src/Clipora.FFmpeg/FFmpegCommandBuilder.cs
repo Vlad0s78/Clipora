@@ -33,6 +33,16 @@ public sealed class FFmpegCommandBuilder : IFFmpegCommandBuilder
             "-n",
         ];
 
+        string? pixelFormat = job.Mode == EncodeMode.TrimOnly
+            ? null
+            : PixelFormatPolicy.ResolveConversion(
+                job.Encoder!.EncoderName,
+                job.Source.PrimaryVideoStream?.PixelFormat);
+        if (job.UseHardwareDecoding)
+        {
+            AddHardwareDecodingArguments(arguments, job, pixelFormat);
+        }
+
         if (job.Mode is EncodeMode.TrimOnly or EncodeMode.TrimAndCompress)
         {
             arguments.Add("-ss");
@@ -48,7 +58,7 @@ public sealed class FFmpegCommandBuilder : IFFmpegCommandBuilder
             arguments.Add(FormatTime(job.TrimRange!.Duration));
         }
 
-        AddStreamMapping(arguments, job.Mode);
+        AddStreamMapping(arguments, job);
         AddMetadataArguments(arguments);
 
         if (job.Mode == EncodeMode.TrimOnly)
@@ -59,8 +69,15 @@ public sealed class FFmpegCommandBuilder : IFFmpegCommandBuilder
         else
         {
             AddVideoEncoderArguments(arguments, job.Encoder!);
+            if (pixelFormat is not null)
+            {
+                arguments.Add("-pix_fmt");
+                arguments.Add(pixelFormat);
+            }
+
             AddContainerCompatibilityArguments(arguments, job.Encoder!, job.FinalOutputPath);
             AddAudioArguments(arguments, job);
+            AddSubtitleArguments(arguments, job);
         }
 
         arguments.Add(temporaryOutputPath);
@@ -73,18 +90,73 @@ public sealed class FFmpegCommandBuilder : IFFmpegCommandBuilder
             temporaryOutputPath);
     }
 
-    private static void AddStreamMapping(List<string> arguments, EncodeMode mode)
+    private static void AddHardwareDecodingArguments(
+        List<string> arguments,
+        EncodeJob job,
+        string? pixelFormat)
     {
-        arguments.Add("-map");
-        if (mode == EncodeMode.TrimOnly)
+        arguments.Add("-hwaccel");
+        arguments.Add("cuda");
+        if (pixelFormat is null && HardwareDecodingPolicy.CanKeepFramesOnGpu(job.Source))
         {
-            arguments.Add("0");
+            arguments.Add("-hwaccel_output_format");
+            arguments.Add("cuda");
+        }
+    }
+
+    private static void AddStreamMapping(List<string> arguments, EncodeJob job)
+    {
+        if (job.Mode == EncodeMode.TrimOnly)
+        {
+            AddMap(arguments, "0");
             return;
         }
 
-        arguments.Add("0:V:0");
+        AddMap(arguments, "0:V:0");
+        foreach (AudioStreamInfo stream in job.Source.AudioStreams)
+        {
+            if (OutputStreamPolicy.CanKeepAudio(stream.Codec))
+            {
+                AddMap(arguments, $"0:{FormatInteger(stream.Index)}");
+            }
+        }
+
+        foreach (SubtitleStreamInfo stream in job.Source.SubtitleStreams)
+        {
+            if (ResolveSubtitle(job, stream) is not SubtitleHandling.Skip)
+            {
+                AddMap(arguments, $"0:{FormatInteger(stream.Index)}");
+            }
+        }
+    }
+
+    private static void AddMap(List<string> arguments, string stream)
+    {
         arguments.Add("-map");
-        arguments.Add("0:a:0?");
+        arguments.Add(stream);
+    }
+
+    // Все дорожки одного файла попадают в один контейнер, поэтому способ записи у них общий.
+    private static void AddSubtitleArguments(List<string> arguments, EncodeJob job)
+    {
+        SubtitleHandling handling = job.Source.SubtitleStreams
+            .Select(stream => ResolveSubtitle(job, stream))
+            .FirstOrDefault(static value => value is not SubtitleHandling.Skip);
+        if (handling is SubtitleHandling.Skip)
+        {
+            return;
+        }
+
+        arguments.Add("-c:s");
+        arguments.Add(handling is SubtitleHandling.Copy ? "copy" : "mov_text");
+    }
+
+    private static SubtitleHandling ResolveSubtitle(EncodeJob job, SubtitleStreamInfo stream)
+    {
+        return OutputStreamPolicy.ResolveSubtitle(
+            stream.Codec,
+            Path.GetExtension(job.InputPath),
+            Path.GetExtension(job.FinalOutputPath));
     }
 
     private static void AddVideoEncoderArguments(
@@ -208,7 +280,6 @@ public sealed class FFmpegCommandBuilder : IFFmpegCommandBuilder
 
     private static bool CanCopyAudio(EncodeJob job)
     {
-
         string inputExtension = Path.GetExtension(job.InputPath);
         string outputExtension = Path.GetExtension(job.FinalOutputPath);
 
@@ -240,6 +311,8 @@ public sealed class FFmpegCommandBuilder : IFFmpegCommandBuilder
         {
             throw new InvalidOperationException("Temporary and final output paths must be different.");
         }
+
+        ArgumentNullException.ThrowIfNull(job.Source);
 
         bool requiresTrim = job.Mode is EncodeMode.TrimOnly or EncodeMode.TrimAndCompress;
         if (requiresTrim && job.TrimRange is null)

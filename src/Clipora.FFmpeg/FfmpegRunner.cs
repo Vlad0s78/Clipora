@@ -84,6 +84,8 @@ public sealed class FfmpegRunner : IFFmpegRunner
                 exception);
         }
 
+        ChildProcessJob.Shared.Attach(process);
+
         FFmpegProgressParser parser = new(sourceDuration);
         ThrottledProgressReporter reporter = new(progress, stopwatch, ProgressInterval);
         Task progressTask = ReadProgressAsync(process.StandardOutput, parser, reporter, stopwatch);

@@ -4,10 +4,9 @@ namespace Clipora.Core.Interfaces;
 
 public interface IVideoProcessingService
 {
-    Task<string> ProcessAsync(
-        string inputPath,
+    Task<VideoProcessingResult> ProcessAsync(
+        VideoFileInfo source,
         EncodeMode mode,
-        TimeSpan sourceDuration,
         TrimRange? trimRange = null,
         string? outputDirectory = null,
         IProgress<EncodeProgress>? progress = null,

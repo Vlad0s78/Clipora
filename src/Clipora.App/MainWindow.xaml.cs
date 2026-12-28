@@ -7,6 +7,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.Windows.ApplicationModel.Resources;
 using Windows.Graphics;
 
 namespace Clipora.App;
@@ -26,6 +28,7 @@ public sealed partial class MainWindow : Window
     private readonly ISettingsService _settingsService;
     private readonly ILogger<MainWindow> _logger;
     private MainPage? _mainPage;
+    private bool _isCloseDialogOpen;
 
     public MainPageViewModel ViewModel { get; }
 
@@ -53,6 +56,7 @@ public sealed partial class MainWindow : Window
         }
 
         Closed += OnClosed;
+        AppWindow.Closing += OnAppWindowClosing;
 
         WindowLayout? savedLayout = LoadSavedLayout();
         uint dpi = GetDpiForWindow(_windowHandle);
@@ -160,9 +164,54 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    // Закрытие во время операции оставило бы в папке пользователя незаконченный файл, поэтому сначала нужен ответ.
+    private async void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        if (!ViewModel.IsOperationRunning)
+        {
+            return;
+        }
+
+        args.Cancel = true;
+        if (_isCloseDialogOpen)
+        {
+            return;
+        }
+
+        _isCloseDialogOpen = true;
+        try
+        {
+            ResourceLoader resources = App.Services.GetRequiredService<ResourceLoader>();
+            ContentDialog dialog = new()
+            {
+                XamlRoot = Content.XamlRoot,
+                Title = resources.GetString("CloseWhileProcessingTitle"),
+                Content = resources.GetString("CloseWhileProcessingDescription"),
+                PrimaryButtonText = resources.GetString("CloseWhileProcessingStop"),
+                CloseButtonText = resources.GetString("CloseWhileProcessingContinue"),
+                DefaultButton = ContentDialogButton.Close,
+            };
+
+            if (await dialog.ShowAsync() is ContentDialogResult.Primary)
+            {
+                await ViewModel.StopProcessingAsync();
+                Close();
+            }
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Не удалось остановить операцию перед закрытием окна.");
+        }
+        finally
+        {
+            _isCloseDialogOpen = false;
+        }
+    }
+
     private void OnClosed(object sender, WindowEventArgs args)
     {
         Closed -= OnClosed;
+        AppWindow.Closing -= OnAppWindowClosing;
         SaveLayout();
         RootFrame.Content = null;
         _mainPage = null;

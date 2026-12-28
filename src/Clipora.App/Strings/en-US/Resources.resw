@@ -39,7 +39,7 @@
   <data name="KilobitsValueFormat" xml:space="preserve"><value>{0:0.##} kbps</value></data>
   <data name="MegabitsValueFormat" xml:space="preserve"><value>{0:0.##} Mbps</value></data>
   <data name="UnsupportedVideoTitle" xml:space="preserve"><value>Unsupported video</value></data>
-  <data name="UnsupportedVideoDescription" xml:space="preserve"><value>Choose an MP4, MKV, or MOV file.</value></data>
+  <data name="UnsupportedVideoDescription" xml:space="preserve"><value>Choose an MP4, MKV, MOV, AVI, or WebM file.</value></data>
   <data name="AnalyzeErrorTitle" xml:space="preserve"><value>Couldn't read the video</value></data>
   <data name="AnalyzeErrorDescription" xml:space="preserve"><value>The file may be damaged or use an unsupported media format.</value></data>
   <data name="CompressVideoButtonText.Text" xml:space="preserve"><value>Compress video</value></data>
@@ -89,7 +89,7 @@
   <data name="TrimAndCompressButtonHint.Text" xml:space="preserve"><value>Reduce file size</value></data>
   <data name="TrimAndCompressButton.AutomationProperties.Name" xml:space="preserve"><value>Trim and compress the selected range</value></data>
   <data name="TrimOnlyButtonText.Text" xml:space="preserve"><value>Trim only</value></data>
-  <data name="TrimOnlyButtonHint.Text" xml:space="preserve"><value>Without re-encoding</value></data>
+  <data name="TrimOnlyHint" xml:space="preserve"><value>Without re-encoding</value></data>
   <data name="TrimOnlyButton.AutomationProperties.Name" xml:space="preserve"><value>Trim without compression</value></data>
   <data name="ResetTrimSelectionButtonText.Text" xml:space="preserve"><value>Reset</value></data>
   <data name="ResetTrimSelectionButton.AutomationProperties.Name" xml:space="preserve"><value>Reset the selected range</value></data>
@@ -227,6 +227,14 @@
   <data name="RevealOutputButton.AutomationProperties.Name" xml:space="preserve"><value>Show the result in File Explorer</value></data>
   <data name="RevealOutputButtonText.Text" xml:space="preserve"><value>Show in folder</value></data>
   <data name="SettingsRecoveredFromInvalidFileFormat" xml:space="preserve"><value>The settings file was unreadable, so the values were reset to defaults. The previous file was kept at: {0}</value></data>
+  <data name="TrimOnlyHintShiftedFormat" xml:space="preserve"><value>Without re-encoding · starts {0:0.0} s earlier</value></data>
+  <data name="OperationCompressionSuccessCustomFolderDescription" xml:space="preserve"><value>A new copy was saved to the selected folder.</value></data>
+  <data name="CompressionUselessTitle" xml:space="preserve"><value>This video could not be made smaller</value></data>
+  <data name="CompressionUselessDescriptionFormat" xml:space="preserve"><value>The new copy was no smaller than the source: {0} versus {1}. It was not saved, and the original file is unchanged.</value></data>
+  <data name="CloseWhileProcessingTitle" xml:space="preserve"><value>Stop processing?</value></data>
+  <data name="CloseWhileProcessingDescription" xml:space="preserve"><value>The video is still being processed. If you close Clipora now, the unfinished copy will be deleted. The original file will not change.</value></data>
+  <data name="CloseWhileProcessingStop" xml:space="preserve"><value>Stop and close</value></data>
+  <data name="CloseWhileProcessingContinue" xml:space="preserve"><value>Keep processing</value></data>
 </root>
 
 

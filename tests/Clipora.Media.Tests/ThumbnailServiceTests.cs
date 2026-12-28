@@ -70,9 +70,9 @@ public sealed class ThumbnailServiceTests
         Assert.Contains("20", arguments);
         string filter = arguments[Array.IndexOf(arguments, "-vf") + 1];
         Assert.Contains("fps=fps=20/80", filter, StringComparison.Ordinal);
-        Assert.Contains("scale=w=160:h=90", filter, StringComparison.Ordinal);
+        Assert.Contains("scale=w=320:h=180", filter, StringComparison.Ordinal);
         Assert.Contains("force_original_aspect_ratio=increase", filter, StringComparison.Ordinal);
-        Assert.Contains("crop=160:90", filter, StringComparison.Ordinal);
+        Assert.Contains("crop=320:180", filter, StringComparison.Ordinal);
         Assert.Contains("setsar=1", filter, StringComparison.Ordinal);
         Assert.DoesNotContain("force_original_aspect_ratio=decrease", filter, StringComparison.Ordinal);
         Assert.DoesNotContain("pad=", filter, StringComparison.Ordinal);
@@ -161,7 +161,7 @@ public sealed class ThumbnailServiceTests
     {
         using TemporaryDirectory temporary = new();
         string cacheDirectory = Path.Combine(temporary.Path, "cache");
-        WriteFrames(cacheDirectory, 20, 160, 90);
+        WriteFrames(cacheDirectory, 20, 320, 180);
 
         Assert.True(ThumbnailService.TryReadCache(
             cacheDirectory,
@@ -177,14 +177,14 @@ public sealed class ThumbnailServiceTests
             20,
             out _));
 
-        WriteJpeg(Path.Combine(cacheDirectory, "frame-019.jpg"), 159, 90);
+        WriteJpeg(Path.Combine(cacheDirectory, "frame-019.jpg"), 319, 180);
         Assert.False(ThumbnailService.TryReadCache(
             cacheDirectory,
             TimeSpan.FromMinutes(1),
             20,
             out _));
 
-        WriteJpeg(Path.Combine(cacheDirectory, "frame-019.jpg"), 160, 90);
+        WriteJpeg(Path.Combine(cacheDirectory, "frame-019.jpg"), 320, 180);
         File.WriteAllText(Path.Combine(cacheDirectory, "frame-010.jpg"), "not a jpeg");
         Assert.False(ThumbnailService.TryReadCache(
             cacheDirectory,
@@ -216,6 +216,64 @@ public sealed class ThumbnailServiceTests
         Assert.Empty(Directory.Exists(cacheRoot)
             ? Directory.GetDirectories(cacheRoot, "*", SearchOption.TopDirectoryOnly)
             : []);
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(9, true)]
+    [InlineData(10, false)]
+    [InlineData(20, false)]
+    public void HasTooManyDuplicates_DetectsFramesRepeatedByFfmpeg(int distinctFrames, bool expected)
+    {
+        using TemporaryDirectory temporary = new();
+        for (int index = 0; index < 20; index++)
+        {
+            File.WriteAllText(
+                Path.Combine(temporary.Path, $"frame-{index:000}.jpg"),
+                (index % distinctFrames).ToString(CultureInfo.InvariantCulture));
+        }
+
+        Assert.Equal(expected, ThumbnailService.HasTooManyDuplicates(temporary.Path, 20));
+    }
+
+    [Fact]
+    public void TrimCache_LimitsPostersAndRemovesAbandonedWork()
+    {
+        using TemporaryDirectory temporary = new();
+        DateTime now = new(2026, 12, 28, 12, 0, 0, DateTimeKind.Utc);
+        for (int index = 0; index < ThumbnailService.MaximumCachedVideos + 3; index++)
+        {
+            DateTime modified = now.AddMinutes(-index);
+            string poster = Path.Combine(temporary.Path, $"{index:000}.poster.jpg");
+            File.WriteAllText(poster, "poster");
+            File.SetLastWriteTimeUtc(poster, modified);
+            string frames = Path.Combine(temporary.Path, $"{index:000}");
+            Directory.CreateDirectory(frames);
+            Directory.SetLastWriteTimeUtc(frames, modified);
+        }
+
+        foreach ((string name, double ageDays) in new[] { ("fresh", 0.1d), ("old", 2d) })
+        {
+            string staging = Path.Combine(temporary.Path, $"{name}.staging.1");
+            Directory.CreateDirectory(staging);
+            Directory.SetLastWriteTimeUtc(staging, now.AddDays(-ageDays));
+            string file = Path.Combine(temporary.Path, $"{name}.poster.1.tmp.jpg");
+            File.WriteAllText(file, "tmp");
+            File.SetLastWriteTimeUtc(file, now.AddDays(-ageDays));
+        }
+
+        ThumbnailService.TrimCache(temporary.Path, now);
+
+        Assert.Equal(
+            ThumbnailService.MaximumCachedVideos,
+            Directory.GetFiles(temporary.Path, "*.poster.jpg").Length);
+        Assert.True(File.Exists(Path.Combine(temporary.Path, "000.poster.jpg")));
+        Assert.False(File.Exists(Path.Combine(temporary.Path, "026.poster.jpg")));
+        Assert.False(Directory.Exists(Path.Combine(temporary.Path, "026")));
+        Assert.True(Directory.Exists(Path.Combine(temporary.Path, "fresh.staging.1")));
+        Assert.False(Directory.Exists(Path.Combine(temporary.Path, "old.staging.1")));
+        Assert.True(File.Exists(Path.Combine(temporary.Path, "fresh.poster.1.tmp.jpg")));
+        Assert.False(File.Exists(Path.Combine(temporary.Path, "old.poster.1.tmp.jpg")));
     }
 
     [Theory]

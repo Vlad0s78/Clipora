@@ -27,104 +27,85 @@
             MinHeight="34"
             IsHitTestVisible="False" />
 
+        <!-- Поля слева и справа равны ширине ручек: у краёв видео ручки стоят снаружи ленты кадров. -->
         <Border
             Grid.Row="1"
             MinHeight="110"
+            Margin="14,0"
             Background="#0D1426"
-            BorderBrush="{StaticResource CliporaBorderBrush}"
-            BorderThickness="1"
-            CornerRadius="12">
-            <Grid>
-                <Grid x:Name="ThumbnailGrid" />
-
-                <Canvas
-                    x:Name="OverlayCanvas"
-                    Background="Transparent"
-                    PointerCanceled="OnPointerCanceled"
-                    PointerCaptureLost="OnPointerCaptureLost"
-                    PointerMoved="OnPointerMoved"
-                    PointerPressed="OnPointerPressed"
-                    PointerReleased="OnPointerReleased">
-                    <Rectangle
-                        x:Name="StartShade"
-                        Canvas.ZIndex="1"
-                        Fill="#B80B1020"
-                        IsHitTestVisible="False" />
-                    <Rectangle
-                        x:Name="EndShade"
-                        Canvas.ZIndex="1"
-                        Fill="#B80B1020"
-                        IsHitTestVisible="False" />
-                    <Border
-                        x:Name="SelectionBorder"
-                        Canvas.ZIndex="2"
-                        BorderThickness="2"
-                        CornerRadius="8"
-                        IsHitTestVisible="False">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                                <GradientStop Offset="0" Color="#147A4DFF" />
-                                <GradientStop Offset="1" Color="#1439E6FF" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Border.BorderBrush>
-                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                                <GradientStop Offset="0" Color="#C93CFF" />
-                                <GradientStop Offset="0.48" Color="#7A4DFF" />
-                                <GradientStop Offset="1" Color="#39E6FF" />
-                            </LinearGradientBrush>
-                        </Border.BorderBrush>
-                    </Border>
-                    <Border
-                        x:Name="StartHandle"
-                        Width="18"
-                        Canvas.ZIndex="4"
-                        Background="#C93CFF"
-                        BorderBrush="#80FFFFFF"
-                        BorderThickness="1"
-                        CornerRadius="8,3,3,8"
-                        IsHitTestVisible="False">
-                        <FontIcon
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            FontSize="10"
-                            Foreground="White"
-                            Glyph="&#xE76B;" />
-                    </Border>
-                    <Border
-                        x:Name="EndHandle"
-                        Width="18"
-                        Canvas.ZIndex="4"
-                        Background="#39E6FF"
-                        BorderBrush="#80FFFFFF"
-                        BorderThickness="1"
-                        CornerRadius="3,8,8,3"
-                        IsHitTestVisible="False">
-                        <FontIcon
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            FontSize="10"
-                            Foreground="#0B1020"
-                            Glyph="&#xE76C;" />
-                    </Border>
-                    <Rectangle
-                        x:Name="Playhead"
-                        Width="2"
-                        Canvas.ZIndex="6"
-                        Fill="White"
-                        IsHitTestVisible="False" />
-                    <Border
-                        x:Name="PlayheadKnob"
-                        Width="11"
-                        Height="11"
-                        Canvas.ZIndex="7"
-                        Background="White"
-                        BorderBrush="#990B1020"
-                        BorderThickness="1"
-                        CornerRadius="2"
-                        IsHitTestVisible="False" />
-                </Canvas>
-            </Grid>
+            IsHitTestVisible="False">
+            <Grid x:Name="ThumbnailGrid" />
         </Border>
+
+        <Canvas
+            x:Name="OverlayCanvas"
+            Grid.Row="1"
+            IsHitTestVisible="False">
+            <Rectangle x:Name="StartShade" Fill="#B80B1020" />
+            <Rectangle x:Name="EndShade" Fill="#B80B1020" />
+            <Border x:Name="SelectionBorder" BorderThickness="0,2,0,2">
+                <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                        <GradientStop Offset="0" Color="#C93CFF" />
+                        <GradientStop Offset="0.48" Color="#7A4DFF" />
+                        <GradientStop Offset="1" Color="#39E6FF" />
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+            </Border>
+            <Border
+                x:Name="StartHandle"
+                Width="14"
+                Background="#C93CFF"
+                CornerRadius="6,0,0,6">
+                <FontIcon
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="10"
+                    Foreground="White"
+                    Glyph="&#xE76B;" />
+            </Border>
+            <Border
+                x:Name="EndHandle"
+                Width="14"
+                Background="#39E6FF"
+                CornerRadius="0,6,6,0">
+                <FontIcon
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="10"
+                    Foreground="#0B1020"
+                    Glyph="&#xE76C;" />
+            </Border>
+        </Canvas>
+
+        <!-- Плейхед проходит через линейку и ленту, а схватить его можно за флажок на линейке. -->
+        <Canvas
+            x:Name="PlayheadCanvas"
+            Grid.RowSpan="2"
+            IsHitTestVisible="False">
+            <Rectangle
+                x:Name="Playhead"
+                Width="2"
+                Fill="White" />
+            <Border
+                x:Name="PlayheadKnob"
+                Width="14"
+                Height="16"
+                Background="White"
+                BorderBrush="#990B1020"
+                BorderThickness="1"
+                CornerRadius="3,3,7,7" />
+        </Canvas>
+
+        <Border
+            x:Name="InteractionSurface"
+            Grid.RowSpan="2"
+            Background="Transparent"
+            PointerCanceled="OnPointerCanceled"
+            PointerCaptureLost="OnPointerCaptureLost"
+            PointerExited="OnPointerExited"
+            PointerMoved="OnPointerMoved"
+            PointerPressed="OnPointerPressed"
+            PointerReleased="OnPointerReleased" />
     </Grid>
 </UserControl>

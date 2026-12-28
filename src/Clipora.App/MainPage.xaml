@@ -234,7 +234,7 @@
                             MinWidth="180"
                             Command="{x:Bind ViewModel.BackToPreviousOperationScreenCommand}"
                             Style="{StaticResource SecondaryActionButtonStyle}"
-                            Visibility="{x:Bind ViewModel.ShowErrorRetry, Mode=OneWay}">
+                            Visibility="{x:Bind ViewModel.ShowErrorBack, Mode=OneWay}">
                             <TextBlock
                                 x:Uid="BackToVideoButtonText"
                                 VerticalAlignment="Center"
@@ -748,7 +748,7 @@
                                         <TextBlock
                                             x:Uid="TrimAndCompressButtonHint"
                                             HorizontalAlignment="Center"
-                                            FontSize="9"
+                                            FontSize="11"
                                             Opacity="0.8" />
                                     </StackPanel>
                                 </Button>
@@ -767,10 +767,10 @@
                                             FontSize="13"
                                             FontWeight="SemiBold" />
                                         <TextBlock
-                                            x:Uid="TrimOnlyButtonHint"
                                             HorizontalAlignment="Center"
-                                            FontSize="9"
-                                            Foreground="{StaticResource CliporaSecondaryBrush}" />
+                                            FontSize="11"
+                                            Foreground="{StaticResource CliporaSecondaryBrush}"
+                                            Text="{x:Bind ViewModel.TrimOnlyHintText, Mode=OneWay}" />
                                     </StackPanel>
                                 </Button>
                             </StackPanel>

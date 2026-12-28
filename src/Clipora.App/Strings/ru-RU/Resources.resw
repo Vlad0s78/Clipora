@@ -39,7 +39,7 @@
   <data name="KilobitsValueFormat" xml:space="preserve"><value>{0:0.##} Кбит/с</value></data>
   <data name="MegabitsValueFormat" xml:space="preserve"><value>{0:0.##} Мбит/с</value></data>
   <data name="UnsupportedVideoTitle" xml:space="preserve"><value>Формат видео не поддерживается</value></data>
-  <data name="UnsupportedVideoDescription" xml:space="preserve"><value>Выберите файл MP4, MKV или MOV.</value></data>
+  <data name="UnsupportedVideoDescription" xml:space="preserve"><value>Выберите файл MP4, MKV, MOV, AVI или WebM.</value></data>
   <data name="AnalyzeErrorTitle" xml:space="preserve"><value>Не удалось прочитать видео</value></data>
   <data name="AnalyzeErrorDescription" xml:space="preserve"><value>Возможно, файл повреждён или использует неподдерживаемый формат медиа.</value></data>
   <data name="CompressVideoButtonText.Text" xml:space="preserve"><value>Сжать видео</value></data>
@@ -89,7 +89,7 @@
   <data name="TrimAndCompressButtonHint.Text" xml:space="preserve"><value>Уменьшить размер</value></data>
   <data name="TrimAndCompressButton.AutomationProperties.Name" xml:space="preserve"><value>Обрезать выбранный фрагмент и сжать его</value></data>
   <data name="TrimOnlyButtonText.Text" xml:space="preserve"><value>Только обрезать</value></data>
-  <data name="TrimOnlyButtonHint.Text" xml:space="preserve"><value>Без перекодирования</value></data>
+  <data name="TrimOnlyHint" xml:space="preserve"><value>Без перекодирования</value></data>
   <data name="TrimOnlyButton.AutomationProperties.Name" xml:space="preserve"><value>Обрезать без сжатия</value></data>
   <data name="ResetTrimSelectionButtonText.Text" xml:space="preserve"><value>Сбросить</value></data>
   <data name="ResetTrimSelectionButton.AutomationProperties.Name" xml:space="preserve"><value>Сбросить выбранный диапазон</value></data>
@@ -227,6 +227,14 @@
   <data name="RevealOutputButton.AutomationProperties.Name" xml:space="preserve"><value>Показать результат в Проводнике</value></data>
   <data name="RevealOutputButtonText.Text" xml:space="preserve"><value>Показать в папке</value></data>
   <data name="SettingsRecoveredFromInvalidFileFormat" xml:space="preserve"><value>Файл настроек был повреждён, поэтому значения сброшены на стандартные. Прежний файл сохранён: {0}</value></data>
+  <data name="TrimOnlyHintShiftedFormat" xml:space="preserve"><value>Без перекодирования · начнётся на {0:0.0} с раньше</value></data>
+  <data name="OperationCompressionSuccessCustomFolderDescription" xml:space="preserve"><value>Новая копия сохранена в выбранную папку.</value></data>
+  <data name="CompressionUselessTitle" xml:space="preserve"><value>Сжать сильнее не получилось</value></data>
+  <data name="CompressionUselessDescriptionFormat" xml:space="preserve"><value>Новая копия вышла не меньше исходника: {0} против {1}. Она не сохранена, исходный файл не изменён.</value></data>
+  <data name="CloseWhileProcessingTitle" xml:space="preserve"><value>Остановить обработку?</value></data>
+  <data name="CloseWhileProcessingDescription" xml:space="preserve"><value>Видео ещё обрабатывается. Если закрыть Clipora сейчас, незаконченная копия будет удалена. Исходный файл не изменится.</value></data>
+  <data name="CloseWhileProcessingStop" xml:space="preserve"><value>Остановить и закрыть</value></data>
+  <data name="CloseWhileProcessingContinue" xml:space="preserve"><value>Продолжить обработку</value></data>
 </root>
 
 

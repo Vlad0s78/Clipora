@@ -42,7 +42,7 @@ HEVC: hevc_nvenc →  hevc_qsv →  hevc_amf
 Запас: libsvtav1                              (программный, если видеокарта не подошла)
 ```
 
-Кодирует видеочип, а не процессор, поэтому сжатие идёт быстро и почти не нагружает систему. Качество задано фиксированным профилем (AV1 CQ 35, HEVC CQ 30) — он подобран так, чтобы разница с оригиналом была незаметна глазу при кратном уменьшении размера. Звук перекодируется в AAC 128 kbps.
+Кодирует видеочип, а не процессор, поэтому сжатие идёт быстро и почти не нагружает систему. Качество задано фиксированным профилем (AV1 CQ 35, HEVC CQ 30) — он подобран так, чтобы разница с оригиналом была незаметна глазу при кратном уменьшении размера. Звук сохраняется без изменений вместе со всеми дорожками и субтитрами; только AVI и WebM переводятся в MP4 со звуком AAC 128 kbps. Если копия не получилась меньше исходника, она не сохраняется.
 
 Режим **«Только обрезать»** копирует потоки без перекодирования (`-c copy`): потери качества нет вообще, а обработка занимает секунды независимо от длины видео.
 
@@ -105,7 +105,7 @@ HEVC:     hevc_nvenc →  hevc_qsv →  hevc_amf
 Fallback: libsvtav1                              (software, if no GPU encoder fits)
 ```
 
-Encoding runs on the GPU, so it is fast and leaves the CPU free. Quality is a fixed profile (AV1 CQ 35, HEVC CQ 30) chosen to stay visually indistinguishable while cutting file size several times over. Audio is re-encoded to AAC 128 kbps. **Trim only** copies streams as-is (`-c copy`) — no quality loss at all, and it finishes in seconds.
+Encoding runs on the GPU, so it is fast and leaves the CPU free. Quality is a fixed profile (AV1 CQ 35, HEVC CQ 30) chosen to stay visually indistinguishable while cutting file size several times over. Audio is kept as is, along with every audio and subtitle track; only AVI and WebM sources become MP4 with AAC 128 kbps audio. If the copy is not smaller than the source, it is discarded. **Trim only** copies streams as-is (`-c copy`) — no quality loss at all, and it finishes in seconds.
 
 ### Install
 

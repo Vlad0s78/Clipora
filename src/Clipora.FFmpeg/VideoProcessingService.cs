@@ -1,3 +1,4 @@
+using Clipora.Core;
 using Clipora.Core.Interfaces;
 using Clipora.Core.Models;
 
@@ -22,19 +23,19 @@ public sealed class VideoProcessingService : IVideoProcessingService
         _outputFileService = outputFileService ?? throw new ArgumentNullException(nameof(outputFileService));
     }
 
-    public async Task<string> ProcessAsync(
-        string inputPath,
+    public async Task<VideoProcessingResult> ProcessAsync(
+        VideoFileInfo source,
         EncodeMode mode,
-        TimeSpan sourceDuration,
         TrimRange? trimRange = null,
         string? outputDirectory = null,
         IProgress<EncodeProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
-        ValidateRequest(mode, sourceDuration, trimRange);
+        ArgumentNullException.ThrowIfNull(source);
+        ValidateRequest(mode, source.Duration, trimRange);
         cancellationToken.ThrowIfCancellationRequested();
 
-        OutputFilePlan plan = _outputFileService.CreatePlan(inputPath, mode, outputDirectory);
+        OutputFilePlan plan = _outputFileService.CreatePlan(source.Path, mode, outputDirectory);
 
         try
         {
@@ -48,24 +49,22 @@ public sealed class VideoProcessingService : IVideoProcessingService
                 plan.FinalPath,
                 mode,
                 encoder,
-                trimRange);
-            FfmpegCommand command = _commandBuilder.Build(job);
+                trimRange,
+                source,
+                UseHardwareDecoding: encoder is not null &&
+                    HardwareDecodingPolicy.IsSupported(encoder.EncoderName));
             TimeSpan progressDuration = mode == EncodeMode.Compress
-                ? sourceDuration
+                ? source.Duration
                 : trimRange!.Duration;
 
-            EncodeResult result = await _runner.RunAsync(
-                    command,
-                    progressDuration,
-                    progress,
-                    cancellationToken)
+            EncodeResult result = await RunAsync(job, progressDuration, progress, cancellationToken)
                 .ConfigureAwait(false);
-
-            if (result.IsCancelled)
+            if (ShouldRetryWithSoftwareDecoding(job, result))
             {
-                throw new OperationCanceledException(
-                    "Video processing was cancelled.",
-                    cancellationToken);
+                _outputFileService.DeleteTemporaryFile(plan);
+                job = job with { UseHardwareDecoding = false };
+                result = await RunAsync(job, progressDuration, progress, cancellationToken)
+                    .ConfigureAwait(false);
             }
 
             if (!result.IsSuccess)
@@ -74,13 +73,51 @@ public sealed class VideoProcessingService : IVideoProcessingService
                     $"FFmpeg failed with exit code {result.ExitCode}: {result.StandardError}");
             }
 
-            await _outputFileService.FinalizeAsync(plan, cancellationToken).ConfigureAwait(false);
-            return plan.FinalPath;
+            long outputSize = _outputFileService.GetTemporaryFileSize(plan);
+
+            // Копия не меньше исходника бесполезна. При обрезке её всё равно нужно сохранить: в ней другой фрагмент.
+            bool isWorthSaving = mode != EncodeMode.Compress || outputSize < source.FileSizeBytes;
+            if (isWorthSaving)
+            {
+                await _outputFileService.FinalizeAsync(plan, cancellationToken).ConfigureAwait(false);
+            }
+
+            return new VideoProcessingResult(
+                isWorthSaving ? plan.FinalPath : null,
+                outputSize,
+                encoder?.EncoderName,
+                job.UseHardwareDecoding);
         }
         finally
         {
             _outputFileService.DeleteTemporaryFile(plan);
         }
+    }
+
+    private async Task<EncodeResult> RunAsync(
+        EncodeJob job,
+        TimeSpan progressDuration,
+        IProgress<EncodeProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        EncodeResult result = await _runner.RunAsync(
+                _commandBuilder.Build(job),
+                progressDuration,
+                progress,
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        return result.IsCancelled
+            ? throw new OperationCanceledException("Video processing was cancelled.", cancellationToken)
+            : result;
+    }
+
+    // Видеокарта умеет декодировать не всё, поэтому сбой повторяется на процессоре. Нехватку места это не исправит.
+    private static bool ShouldRetryWithSoftwareDecoding(EncodeJob job, EncodeResult result)
+    {
+        return job.UseHardwareDecoding &&
+            !result.IsSuccess &&
+            !result.StandardError.Contains("No space left on device", StringComparison.OrdinalIgnoreCase);
     }
 
     private async Task<EncoderCapability> SelectEncoderAsync(CancellationToken cancellationToken)

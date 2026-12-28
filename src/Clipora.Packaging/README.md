@@ -71,7 +71,7 @@ Portable ZIP содержит self-contained x64-приложение, `manifest
 8. отсутствие видео, логов, кэша, settings, временных файлов и PDB в publish payload;
 9. подтверждённую изоляцию Portable-данных в `portable-data`.
 
-Установщик ставится в `%ProgramFiles%\Clipora` с elevation и предлагает **неотмеченную по умолчанию** HKCU-интеграцию Проводника для `.mp4`, `.mkv`, `.mov`. Создаются только ветки `Clipora.Open`/`Clipora.Compress`; uninstall удаляет только эти owned keys. Portable ZIP сам registry не изменяет.
+Установщик ставится в `%ProgramFiles%\Clipora` с elevation и предлагает **неотмеченную по умолчанию** HKCU-интеграцию Проводника для `.mp4`, `.mkv`, `.mov`, `.avi`, `.webm`. Создаются только ветки `Clipora.Open`/`Clipora.Compress`; uninstall удаляет только эти owned keys. Portable ZIP сам registry не изменяет.
 
 ## Точные команды упаковки
 

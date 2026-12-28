@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.Text;
 using Clipora.Core.Interfaces;
 using Clipora.Core.Models;
@@ -58,12 +59,80 @@ public sealed class FfprobeService : IFFprobeService
         }
     }
 
+    public async Task<TimeSpan?> FindKeyframeBeforeAsync(
+        string inputPath,
+        TimeSpan position,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        string fullPath = ValidateInputPath(inputPath);
+        string ffprobePath = _toolResolver.Resolve().FfprobePath;
+        ProcessResult result = await RunAsync(
+                CreateKeyframeStartInfo(ffprobePath, fullPath, position),
+                cancellationToken)
+            .ConfigureAwait(false);
+        return result.ExitCode == 0 ? ParseKeyframeTime(result.StandardOutput) : null;
+    }
+
+    // Чтение начинается так же, как при копировании потоков: с ближайшего предыдущего ключевого кадра.
+    internal static ProcessStartInfo CreateKeyframeStartInfo(
+        string ffprobePath,
+        string inputPath,
+        TimeSpan position)
+    {
+        string seconds = Math.Max(0d, position.TotalSeconds).ToString("0.######", CultureInfo.InvariantCulture);
+        ProcessStartInfo startInfo = CreateBaseStartInfo(ffprobePath, inputPath);
+        startInfo.ArgumentList.Add("-v");
+        startInfo.ArgumentList.Add("error");
+        startInfo.ArgumentList.Add("-select_streams");
+        startInfo.ArgumentList.Add("v:0");
+        startInfo.ArgumentList.Add("-show_entries");
+        startInfo.ArgumentList.Add("packet=pts_time,flags");
+        startInfo.ArgumentList.Add("-read_intervals");
+        startInfo.ArgumentList.Add($"{seconds}%+#1");
+        startInfo.ArgumentList.Add("-of");
+        startInfo.ArgumentList.Add("csv=p=0");
+        startInfo.ArgumentList.Add(inputPath);
+        return startInfo;
+    }
+
+    internal static TimeSpan? ParseKeyframeTime(string output)
+    {
+        string[] fields = output.Split('\n', 2)[0].Trim().Split(',');
+        if (fields.Length < 2 ||
+            !fields[1].StartsWith('K') ||
+            !double.TryParse(fields[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds) ||
+            !double.IsFinite(seconds) ||
+            Math.Abs(seconds) > TimeSpan.MaxValue.TotalSeconds / 2d)
+        {
+            return null;
+        }
+
+        return TimeSpan.FromSeconds(Math.Max(0d, seconds));
+    }
+
     internal static ProcessStartInfo CreateStartInfo(string ffprobePath, string inputPath)
+    {
+        ProcessStartInfo startInfo = CreateBaseStartInfo(ffprobePath, inputPath);
+        startInfo.ArgumentList.Add("-hide_banner");
+        startInfo.ArgumentList.Add("-v");
+        startInfo.ArgumentList.Add("error");
+        startInfo.ArgumentList.Add("-print_format");
+        startInfo.ArgumentList.Add("json");
+        startInfo.ArgumentList.Add("-show_format");
+        startInfo.ArgumentList.Add("-show_streams");
+        startInfo.ArgumentList.Add(inputPath);
+
+        return startInfo;
+    }
+
+    private static ProcessStartInfo CreateBaseStartInfo(string ffprobePath, string inputPath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(ffprobePath);
         ArgumentException.ThrowIfNullOrWhiteSpace(inputPath);
 
-        ProcessStartInfo startInfo = new()
+        return new ProcessStartInfo
         {
             FileName = ffprobePath,
             WorkingDirectory = Path.GetDirectoryName(ffprobePath) ?? AppContext.BaseDirectory,
@@ -75,17 +144,6 @@ public sealed class FfprobeService : IFFprobeService
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8,
         };
-
-        startInfo.ArgumentList.Add("-hide_banner");
-        startInfo.ArgumentList.Add("-v");
-        startInfo.ArgumentList.Add("error");
-        startInfo.ArgumentList.Add("-print_format");
-        startInfo.ArgumentList.Add("json");
-        startInfo.ArgumentList.Add("-show_format");
-        startInfo.ArgumentList.Add("-show_streams");
-        startInfo.ArgumentList.Add(inputPath);
-
-        return startInfo;
     }
 
     private static string ValidateInputPath(string inputPath)
@@ -146,6 +204,8 @@ public sealed class FfprobeService : IFFprobeService
                 $"Unable to start ffprobe at '{startInfo.FileName}'.",
                 exception);
         }
+
+        ChildProcessJob.Shared.Attach(process);
 
         Task<string> standardOutputTask = process.StandardOutput.ReadToEndAsync();
         Task<string> standardErrorTask = process.StandardError.ReadToEndAsync();

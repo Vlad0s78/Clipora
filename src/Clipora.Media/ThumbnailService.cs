@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Clipora.Core.Interfaces;
 using Clipora.Core.Models;
+using Clipora.FFmpeg;
 
 namespace Clipora.Media;
 
@@ -13,14 +14,19 @@ public sealed class ThumbnailService : IThumbnailService
 {
     internal const int MinimumThumbnailCount = 20;
     internal const int MaximumThumbnailCount = 40;
-    internal const int ThumbnailWidth = 160;
-    internal const int ThumbnailHeight = 90;
+    internal const int ThumbnailWidth = 320;
+    internal const int ThumbnailHeight = 180;
     internal const int MaximumDiagnosticLength = 4096;
-    internal const string CacheSchemaVersion = "crop-fill-v2";
+    internal const string CacheSchemaVersion = "crop-fill-v3";
     internal const int MaximumCachedVideos = 24;
     internal const int PosterWidth = 320;
     internal const int PosterHeight = 180;
     private const int PosterCacheMarker = -1;
+    private const string PosterSearchPattern = "*.poster.jpg";
+
+    // Полное декодирование длинного видео заняло бы минуты, поэтому повторы кадров исправляются только в коротких.
+    private static readonly TimeSpan MaximumDurationForDuplicateFix = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan AbandonedEntryAge = TimeSpan.FromDays(1);
 
     private static readonly TimeSpan CancellationDrainTimeout = TimeSpan.FromSeconds(2);
     private static readonly Dictionary<string, CacheLockEntry> CacheLocks =
@@ -102,7 +108,10 @@ public sealed class ThumbnailService : IThumbnailService
                 EnsureSourceUnchanged(source, fullVideoPath);
 
                 // Если ключевых кадров в файле меньше, чем нужно миниатюр, декодируем полностью.
-                if (!TryReadCache(stagingDirectory, duration, count, out _))
+                // FFmpeg умеет заполнить нехватку копиями одного кадра, поэтому проверяется и повторяемость.
+                if (!TryReadCache(stagingDirectory, duration, count, out _) ||
+                    duration <= MaximumDurationForDuplicateFix &&
+                    HasTooManyDuplicates(stagingDirectory, count))
                 {
                     ClearDirectory(stagingDirectory);
                     diagnostic = await RunFfmpegAsync(
@@ -120,7 +129,7 @@ public sealed class ThumbnailService : IThumbnailService
                 }
 
                 PublishCache(stagingDirectory, cacheDirectory, duration, count);
-                TrimCache(_cacheRoot);
+                TrimCache(_cacheRoot, DateTime.UtcNow);
                 if (!TryReadCache(cacheDirectory, duration, count, out IReadOnlyList<ThumbnailFrame> frames))
                 {
                     throw new InvalidDataException("The published thumbnail cache is invalid.");
@@ -203,6 +212,7 @@ public sealed class ThumbnailService : IThumbnailService
                 }
 
                 File.Move(temporaryPath, posterPath, overwrite: true);
+                TrimCache(_cacheRoot, DateTime.UtcNow);
                 return posterPath;
             }
             finally
@@ -486,6 +496,8 @@ public sealed class ThumbnailService : IThumbnailService
                 exception);
         }
 
+        ChildProcessJob.Shared.Attach(process);
+
         Task<string> diagnosticTask = ReadBoundedDiagnosticAsync(process.StandardError);
 
         try
@@ -632,30 +644,68 @@ public sealed class ThumbnailService : IThumbnailService
         }
     }
 
-    private static void TrimCache(string cacheRoot)
+    internal static bool HasTooManyDuplicates(string directory, int count)
     {
         try
         {
-            DirectoryInfo[] directories = new DirectoryInfo(cacheRoot).GetDirectories();
-            if (directories.Length <= MaximumCachedVideos)
-            {
-                return;
-            }
+            int distinctFrames = Directory
+                .EnumerateFiles(directory, "frame-*.jpg", SearchOption.TopDirectoryOnly)
+                .Select(static path => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))))
+                .Distinct(StringComparer.Ordinal)
+                .Count();
+            return distinctFrames * 2 < count;
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            return false;
+        }
+    }
 
-            IEnumerable<DirectoryInfo> obsoleteDirectories = directories
-                .Where(static directory => !directory.Name.Contains(".staging.", StringComparison.Ordinal))
-                .OrderByDescending(static directory => directory.LastWriteTimeUtc)
-                .Skip(MaximumCachedVideos);
-
-            foreach (DirectoryInfo directory in obsoleteDirectories)
+    internal static void TrimCache(string cacheRoot, DateTime utcNow)
+    {
+        try
+        {
+            DirectoryInfo root = new(cacheRoot);
+            foreach (DirectoryInfo directory in SelectObsolete(root.GetDirectories(), ".staging.", utcNow))
             {
                 TryDeleteDirectory(directory.FullName);
+            }
+
+            foreach (FileInfo poster in SelectObsolete(root.GetFiles(PosterSearchPattern), ".tmp.", utcNow))
+            {
+                TryDeleteFile(poster.FullName);
+            }
+
+            foreach (FileInfo temporary in root.GetFiles("*.tmp.jpg"))
+            {
+                if (utcNow - temporary.LastWriteTimeUtc > AbandonedEntryAge)
+                {
+                    TryDeleteFile(temporary.FullName);
+                }
             }
         }
         catch (Exception exception) when (
             exception is IOException or UnauthorizedAccessException or NotSupportedException)
         {
         }
+    }
+
+    // Незавершённые записи принадлежат текущей работе и удаляются, только если брошены давно.
+    private static IEnumerable<T> SelectObsolete<T>(
+        IReadOnlyCollection<T> entries,
+        string unfinishedMarker,
+        DateTime utcNow)
+        where T : FileSystemInfo
+    {
+        bool IsUnfinished(T entry) => entry.Name.Contains(unfinishedMarker, StringComparison.Ordinal);
+
+        return entries
+            .Where(entry => !IsUnfinished(entry))
+            .OrderByDescending(static entry => entry.LastWriteTimeUtc)
+            .Skip(MaximumCachedVideos)
+            .Concat(entries.Where(entry =>
+                IsUnfinished(entry) && utcNow - entry.LastWriteTimeUtc > AbandonedEntryAge));
     }
 
     private static bool IsValidThumbnail(string path)

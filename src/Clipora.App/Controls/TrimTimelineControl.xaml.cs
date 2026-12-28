@@ -15,20 +15,21 @@ namespace Clipora.App.Controls;
 
 public sealed partial class TrimTimelineControl : UserControl
 {
-    private const double HandleHitRadius = 24d;
+    private const double HandleWidth = 14d;
     private const double ThumbnailTargetWidth = 120d;
-    private const int ThumbnailDecodeWidth = 160;
+    private const int ThumbnailDecodeWidth = 320;
     private const int MinimumThumbnailSlots = 8;
     private const int MaximumThumbnailSlots = 12;
     private const int MinorTicksPerMajorTick = 5;
     private const double RulerTargetMajorSpacing = 112d;
     private const double RulerLabelWidth = 64d;
     private const double PlayheadLineWidth = 2d;
-    private const double PlayheadKnobWidth = 11d;
+    private const double PlayheadKnobWidth = 14d;
+    private const double PlayheadKnobHeight = 16d;
     private static readonly TimeSpan RulerRedrawDelay = TimeSpan.FromMilliseconds(80);
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _rulerRedrawTimer;
-    private DragTarget _dragTarget;
-    private DragTarget _lastHandleTarget = DragTarget.Start;
+    private TimelineTarget _dragTarget;
+    private TimelineTarget _hoverTarget;
     private INotifyCollectionChanged? _observedItems;
     private bool _isControlLoaded;
     private int _renderedThumbnailSlotCount = -1;
@@ -65,7 +66,7 @@ public sealed partial class TrimTimelineControl : UserControl
         nameof(PlayheadSeconds),
         typeof(double),
         typeof(TrimTimelineControl),
-        new PropertyMetadata(0d, OnTimelineValueChanged));
+        new PropertyMetadata(0d, OnPlayheadValueChanged));
 
     public TrimTimelineControl()
     {
@@ -119,6 +120,19 @@ public sealed partial class TrimTimelineControl : UserControl
         TrimTimelineControl control = (TrimTimelineControl)sender;
         control.SynchronizeDisplayValues();
         control.RefreshTimeline();
+    }
+
+    // Во время воспроизведения меняется только плейхед, поэтому остальные элементы не трогаются.
+    private static void OnPlayheadValueChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        TrimTimelineControl control = (TrimTimelineControl)sender;
+        if (control._dragTarget is TimelineTarget.Playhead)
+        {
+            return;
+        }
+
+        control._displayPlayhead = TrimSelectionMath.ClampPosition(control.PlayheadSeconds, control.DurationSeconds);
+        control.RefreshPlayhead();
     }
 
     private static void OnDurationValueChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -217,11 +231,10 @@ public sealed partial class TrimTimelineControl : UserControl
             DurationSeconds);
         _displayStart = start;
         _displayEnd = end;
-        _displayPlayhead = TrimSelectionMath.ClampPositionToSelection(
-            PlayheadSeconds,
-            _displayStart,
-            _displayEnd,
-            DurationSeconds);
+        if (_dragTarget is not TimelineTarget.Playhead)
+        {
+            _displayPlayhead = TrimSelectionMath.ClampPosition(PlayheadSeconds, DurationSeconds);
+        }
     }
 
     private void RefreshThumbnails()
@@ -263,37 +276,26 @@ public sealed partial class TrimTimelineControl : UserControl
         {
             ThumbnailGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            FrameworkElement content;
-            if (displayedFrames.Count > 0)
-            {
-                ThumbnailFrame frame = displayedFrames[index];
-                content = new Image
+            // Кисть обрезает кадр по центру; элемент Image в узкой ячейке показывал бы только его левый край.
+            Microsoft.UI.Xaml.Media.Brush background = displayedFrames.Count > 0
+                ? new Microsoft.UI.Xaml.Media.ImageBrush
                 {
-                    Source = new BitmapImage(new Uri(frame.ImagePath))
+                    ImageSource = new BitmapImage(new Uri(displayedFrames[index].ImagePath))
                     {
                         DecodePixelWidth = ThumbnailDecodeWidth,
                         DecodePixelType = DecodePixelType.Physical
                     },
-                    Stretch = Microsoft.UI.Xaml.Media.Stretch.UniformToFill,
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    VerticalAlignment = VerticalAlignment.Stretch
-                };
-            }
-            else
-            {
-                content = new Rectangle
-                {
-                    Fill = index % 2 == 0
-                        ? new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 25, 35, 60))
-                        : new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 20, 29, 51))
-                };
-            }
+                    Stretch = Microsoft.UI.Xaml.Media.Stretch.UniformToFill
+                }
+                : new Microsoft.UI.Xaml.Media.SolidColorBrush(index % 2 == 0
+                    ? Windows.UI.Color.FromArgb(255, 25, 35, 60)
+                    : Windows.UI.Color.FromArgb(255, 20, 29, 51));
 
             var tile = new Border
             {
+                Background = background,
                 BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CliporaBorderBrush"],
-                BorderThickness = index < columnCount - 1 ? new Thickness(0d, 0d, 1d, 0d) : new Thickness(0d),
-                Child = content
+                BorderThickness = index < columnCount - 1 ? new Thickness(0d, 0d, 1d, 0d) : new Thickness(0d)
             };
             Grid.SetColumn(tile, index);
             ThumbnailGrid.Children.Add(tile);
@@ -346,11 +348,12 @@ public sealed partial class TrimTimelineControl : UserControl
         var rulerBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CliporaSecondaryBrush"];
         var baseline = new Rectangle
         {
-            Width = width,
+            Width = GetTrackWidth(width),
             Height = 1d,
             Fill = rulerBrush,
             Opacity = 0.38d
         };
+        Canvas.SetLeft(baseline, HandleWidth);
         Canvas.SetTop(baseline, height - baseline.Height);
         RulerCanvas.Children.Add(baseline);
 
@@ -359,12 +362,14 @@ public sealed partial class TrimTimelineControl : UserControl
             : 0d;
         if (duration <= 0d)
         {
-            AddRulerTick(0d, height, isMajor: true, rulerBrush);
-            AddRulerLabel(0d, 0d, width, rulerBrush);
+            AddRulerTick(HandleWidth, height, isMajor: true, rulerBrush);
+            AddRulerLabel(TimelineRuler.FormatLabel(0d, 1d), HandleWidth, width, rulerBrush);
             return;
         }
 
-        double majorInterval = ChooseMajorInterval(duration, width);
+        double majorInterval = TimelineRuler.ChooseInterval(
+            duration,
+            Math.Clamp(width / RulerTargetMajorSpacing, 4d, 12d));
         double minorInterval = majorInterval / MinorTicksPerMajorTick;
         int lastMinorIndex = (int)Math.Floor(duration / minorInterval + 0.0000001d);
         double lastTickSeconds = 0d;
@@ -378,7 +383,7 @@ public sealed partial class TrimTimelineControl : UserControl
             AddRulerTick(x, height, isMajor, rulerBrush);
             if (isMajor)
             {
-                AddRulerLabel(seconds, x, width, rulerBrush);
+                AddRulerLabel(TimelineRuler.FormatLabel(seconds, majorInterval), x, width, rulerBrush);
                 lastLabelX = x;
             }
 
@@ -387,10 +392,11 @@ public sealed partial class TrimTimelineControl : UserControl
 
         if (duration - lastTickSeconds > 0.000001d)
         {
-            AddRulerTick(width, height, isMajor: true, rulerBrush);
-            if (width - lastLabelX >= 56d)
+            double endX = SecondsToX(duration, width);
+            AddRulerTick(endX, height, isMajor: true, rulerBrush);
+            if (endX - lastLabelX >= 56d)
             {
-                AddRulerLabel(duration, width, width, rulerBrush);
+                AddRulerLabel(TimelineRuler.FormatLabel(duration, majorInterval), endX, width, rulerBrush);
             }
         }
     }
@@ -415,13 +421,13 @@ public sealed partial class TrimTimelineControl : UserControl
     }
 
     private void AddRulerLabel(
-        double seconds,
+        string text,
         double x,
         double rulerWidth,
         Microsoft.UI.Xaml.Media.Brush brush)
     {
-        bool isFirst = x <= 0.5d;
-        bool isLast = x >= rulerWidth - 0.5d;
+        bool isFirst = x <= HandleWidth + 0.5d;
+        bool isLast = x >= rulerWidth - HandleWidth - 0.5d;
         var label = new TextBlock
         {
             Width = RulerLabelWidth,
@@ -429,7 +435,7 @@ public sealed partial class TrimTimelineControl : UserControl
             FontSize = 10.5d,
             Foreground = brush,
             Opacity = 0.96d,
-            Text = TrimSelectionMath.FormatRulerLabel(seconds),
+            Text = text,
             TextAlignment = isFirst
                 ? TextAlignment.Left
                 : isLast
@@ -437,68 +443,33 @@ public sealed partial class TrimTimelineControl : UserControl
                     : TextAlignment.Center
         };
         double left = isFirst
-            ? 0d
+            ? HandleWidth
             : isLast
-                ? Math.Max(0d, rulerWidth - RulerLabelWidth)
+                ? Math.Max(0d, rulerWidth - HandleWidth - RulerLabelWidth)
                 : Math.Clamp(x - RulerLabelWidth / 2d, 0d, Math.Max(0d, rulerWidth - RulerLabelWidth));
         Canvas.SetLeft(label, left);
         Canvas.SetTop(label, 0d);
         RulerCanvas.Children.Add(label);
     }
 
-    private static double ChooseMajorInterval(double duration, double width)
-    {
-        double targetIntervalCount = Math.Clamp(width / RulerTargetMajorSpacing, 4d, 12d);
-        double rawInterval = duration / targetIntervalCount;
-        double magnitude = Math.Pow(10d, Math.Floor(Math.Log10(rawInterval)));
-        double normalized = rawInterval / magnitude;
-        double factor = normalized < 1.5d
-            ? 1d
-            : normalized < 3.5d
-                ? 2d
-                : normalized < 7.5d
-                    ? 5d
-                    : 10d;
-        return Math.Max(double.Epsilon, factor * magnitude);
-    }
-
     private void RefreshTimeline()
     {
-        if (OverlayCanvas is null)
+        if (InteractionSurface is null)
         {
             return;
         }
 
-        double width = OverlayCanvas.ActualWidth;
-        double height = OverlayCanvas.ActualHeight;
+        // Скрытый слой сообщает нулевой размер, поэтому размеры берутся у поверхности, которая видна всегда.
+        double width = InteractionSurface.ActualWidth;
+        double height = ThumbnailGrid.ActualHeight;
         if (width <= 0d || height <= 0d)
         {
             return;
         }
 
-        StartShade.Height = height;
-        EndShade.Height = height;
-        SelectionBorder.Height = height;
-        StartHandle.Height = height;
-        EndHandle.Height = height;
-        Playhead.Height = height;
-        Canvas.SetTop(StartShade, 0d);
-        Canvas.SetTop(EndShade, 0d);
-        Canvas.SetTop(SelectionBorder, 0d);
-        Canvas.SetTop(StartHandle, 0d);
-        Canvas.SetTop(EndHandle, 0d);
-        Canvas.SetTop(Playhead, 0d);
-        Canvas.SetTop(PlayheadKnob, 0d);
-
-        bool hasDuration = double.IsFinite(DurationSeconds) && DurationSeconds > 0d;
-        Visibility timelineVisibility = hasDuration ? Visibility.Visible : Visibility.Collapsed;
-        StartShade.Visibility = timelineVisibility;
-        EndShade.Visibility = timelineVisibility;
-        SelectionBorder.Visibility = timelineVisibility;
-        StartHandle.Visibility = timelineVisibility;
-        EndHandle.Visibility = timelineVisibility;
-        Playhead.Visibility = timelineVisibility;
-        PlayheadKnob.Visibility = timelineVisibility;
+        bool hasDuration = HasDuration();
+        OverlayCanvas.Visibility = hasDuration ? Visibility.Visible : Visibility.Collapsed;
+        PlayheadCanvas.Visibility = OverlayCanvas.Visibility;
         if (!hasDuration)
         {
             return;
@@ -506,103 +477,150 @@ public sealed partial class TrimTimelineControl : UserControl
 
         double startX = SecondsToX(_displayStart, width);
         double endX = SecondsToX(_displayEnd, width);
-        double playheadX = Math.Clamp(SecondsToX(_displayPlayhead, width), startX, endX);
-        double selectionWidth = Math.Max(0d, endX - startX);
-        double playheadLineWidth = Math.Min(PlayheadLineWidth, selectionWidth);
-        double playheadKnobWidth = Math.Min(PlayheadKnobWidth, selectionWidth);
 
-        StartShade.Width = Math.Max(0d, startX);
-        Canvas.SetLeft(StartShade, 0d);
-        EndShade.Width = Math.Max(0d, width - endX);
+        StartShade.Height = height;
+        EndShade.Height = height;
+        SelectionBorder.Height = height;
+        StartHandle.Height = height;
+        EndHandle.Height = height;
+
+        StartShade.Width = Math.Max(0d, startX - HandleWidth);
+        Canvas.SetLeft(StartShade, HandleWidth);
+        EndShade.Width = Math.Max(0d, width - HandleWidth - endX);
         Canvas.SetLeft(EndShade, endX);
-
         SelectionBorder.Width = Math.Max(0d, endX - startX);
         Canvas.SetLeft(SelectionBorder, startX);
-        Canvas.SetLeft(StartHandle, Math.Clamp(startX - StartHandle.Width / 2d, 0d, Math.Max(0d, width - StartHandle.Width)));
-        Canvas.SetLeft(EndHandle, Math.Clamp(endX - EndHandle.Width / 2d, 0d, Math.Max(0d, width - EndHandle.Width)));
-        Playhead.Width = playheadLineWidth;
-        PlayheadKnob.Width = playheadKnobWidth;
-        Canvas.SetLeft(Playhead, ClampMarkerLeft(playheadX, playheadLineWidth, startX, endX));
-        Canvas.SetLeft(PlayheadKnob, ClampMarkerLeft(playheadX, playheadKnobWidth, startX, endX));
+        Canvas.SetLeft(StartHandle, startX - HandleWidth);
+        Canvas.SetLeft(EndHandle, endX);
+        RefreshPlayhead();
+    }
+
+    private void RefreshPlayhead()
+    {
+        if (InteractionSurface is null || !HasDuration())
+        {
+            return;
+        }
+
+        double width = InteractionSurface.ActualWidth;
+        double height = InteractionSurface.ActualHeight;
+        if (width <= 0d || height <= 0d)
+        {
+            return;
+        }
+
+        double x = SecondsToX(_displayPlayhead, width);
+        double knobTop = Math.Max(0d, RulerCanvas.ActualHeight - PlayheadKnobHeight);
+        Playhead.Height = Math.Max(0d, height - knobTop);
+        Canvas.SetTop(Playhead, knobTop);
+        Canvas.SetLeft(Playhead, x - PlayheadLineWidth / 2d);
+        Canvas.SetTop(PlayheadKnob, knobTop);
+        Canvas.SetLeft(PlayheadKnob, x - PlayheadKnobWidth / 2d);
+    }
+
+    private bool HasDuration()
+    {
+        return double.IsFinite(DurationSeconds) && DurationSeconds > 0d;
+    }
+
+    private TimelineTarget ResolveTarget(Point point)
+    {
+        double width = InteractionSurface.ActualWidth;
+        return TimelineHitTest.Resolve(
+            point.X,
+            isOverRuler: point.Y < RulerCanvas.ActualHeight,
+            SecondsToX(_displayStart, width),
+            SecondsToX(_displayEnd, width),
+            SecondsToX(_displayPlayhead, width));
     }
 
     private void OnPointerPressed(object sender, PointerRoutedEventArgs e)
     {
+        if (!HasDuration())
+        {
+            return;
+        }
+
         Focus(FocusState.Pointer);
-        Point point = e.GetCurrentPoint(OverlayCanvas).Position;
-        double width = OverlayCanvas.ActualWidth;
-        double startX = SecondsToX(_displayStart, width);
-        double endX = SecondsToX(_displayEnd, width);
+        Point point = e.GetCurrentPoint(InteractionSurface).Position;
+        double width = InteractionSurface.ActualWidth;
+        _dragTarget = ResolveTarget(point);
 
-        double startDistance = Math.Abs(point.X - startX);
-        double endDistance = Math.Abs(point.X - endX);
-        bool hitsStart = startDistance <= HandleHitRadius;
-        bool hitsEnd = endDistance <= HandleHitRadius;
-
-        if (hitsStart || hitsEnd)
+        // Смещение сохраняется, чтобы схваченный элемент не прыгал под курсор.
+        double playheadX = SecondsToX(_displayPlayhead, width);
+        _dragOffsetX = _dragTarget switch
         {
-            if (hitsStart && hitsEnd)
-            {
-                double midpoint = (startX + endX) / 2d;
-                _dragTarget = point.X < midpoint
-                    ? DragTarget.Start
-                    : point.X > midpoint
-                        ? DragTarget.End
-                        : _lastHandleTarget;
-            }
-            else
-            {
-                _dragTarget = hitsStart ? DragTarget.Start : DragTarget.End;
-            }
+            TimelineTarget.Start => point.X - SecondsToX(_displayStart, width),
+            TimelineTarget.End => point.X - SecondsToX(_displayEnd, width),
+            _ => TimelineHitTest.IsNearPlayhead(point.X, playheadX) ? point.X - playheadX : 0d,
+        };
 
-            _lastHandleTarget = _dragTarget;
-            _dragOffsetX = point.X - (_dragTarget is DragTarget.Start ? startX : endX);
-        }
-        else
-        {
-            _dragTarget = DragTarget.Playhead;
-            _dragOffsetX = 0d;
-        }
-
-        OverlayCanvas.CapturePointer(e.Pointer);
-        if (_dragTarget is DragTarget.Playhead)
+        InteractionSurface.CapturePointer(e.Pointer);
+        if (_dragTarget is TimelineTarget.Playhead)
         {
             ApplyPointerPosition(point.X);
         }
+
         e.Handled = true;
     }
 
     private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
     {
-        if (_dragTarget is DragTarget.None)
+        Point point = e.GetCurrentPoint(InteractionSurface).Position;
+        if (_dragTarget is TimelineTarget.None)
         {
+            UpdateCursor(HasDuration() ? ResolveTarget(point) : TimelineTarget.None);
             return;
         }
 
-        ApplyPointerPosition(e.GetCurrentPoint(OverlayCanvas).Position.X);
+        ApplyPointerPosition(point.X);
         e.Handled = true;
     }
 
     private void OnPointerReleased(object sender, PointerRoutedEventArgs e)
     {
-        ApplyPointerPosition(e.GetCurrentPoint(OverlayCanvas).Position.X);
-        OverlayCanvas.ReleasePointerCapture(e.Pointer);
-        _dragTarget = DragTarget.None;
-        _dragOffsetX = 0d;
+        ApplyPointerPosition(e.GetCurrentPoint(InteractionSurface).Position.X);
+        InteractionSurface.ReleasePointerCapture(e.Pointer);
+        EndDrag();
         e.Handled = true;
     }
 
     private void OnPointerCanceled(object sender, PointerRoutedEventArgs e)
     {
-        _dragTarget = DragTarget.None;
-        _dragOffsetX = 0d;
+        EndDrag();
         e.Handled = true;
     }
 
     private void OnPointerCaptureLost(object sender, PointerRoutedEventArgs e)
     {
-        _dragTarget = DragTarget.None;
+        EndDrag();
+    }
+
+    private void OnPointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        if (_dragTarget is TimelineTarget.None)
+        {
+            UpdateCursor(TimelineTarget.None);
+        }
+    }
+
+    private void EndDrag()
+    {
+        _dragTarget = TimelineTarget.None;
         _dragOffsetX = 0d;
+    }
+
+    private void UpdateCursor(TimelineTarget target)
+    {
+        if (target == _hoverTarget)
+        {
+            return;
+        }
+
+        _hoverTarget = target;
+        ProtectedCursor = target is TimelineTarget.Start or TimelineTarget.End
+            ? InputSystemCursor.Create(InputSystemCursorShape.SizeWestEast)
+            : null;
     }
 
     private void OnKeyDown(object sender, KeyRoutedEventArgs e)
@@ -666,20 +684,20 @@ public sealed partial class TrimTimelineControl : UserControl
     private void ApplyPointerPosition(double pointerX)
     {
         double x = pointerX - _dragOffsetX;
-        double seconds = XToSeconds(x, OverlayCanvas.ActualWidth);
+        double seconds = XToSeconds(x, InteractionSurface.ActualWidth);
         switch (_dragTarget)
         {
-            case DragTarget.Start:
+            case TimelineTarget.Start:
                 _displayStart = TrimSelectionMath.ClampStart(seconds, _displayEnd, DurationSeconds);
                 SelectionChanged?.Invoke(this, new TrimSelectionChangedEventArgs(_displayStart, _displayEnd));
                 RefreshTimeline();
                 break;
-            case DragTarget.End:
+            case TimelineTarget.End:
                 _displayEnd = TrimSelectionMath.ClampEnd(seconds, _displayStart, DurationSeconds);
                 SelectionChanged?.Invoke(this, new TrimSelectionChangedEventArgs(_displayStart, _displayEnd));
                 RefreshTimeline();
                 break;
-            case DragTarget.Playhead:
+            case TimelineTarget.Playhead:
                 SetPlayhead(seconds);
                 break;
         }
@@ -687,40 +705,28 @@ public sealed partial class TrimTimelineControl : UserControl
 
     private void SetPlayhead(double seconds)
     {
-        _displayPlayhead = TrimSelectionMath.ClampPositionToSelection(
-            seconds,
-            _displayStart,
-            _displayEnd,
-            DurationSeconds);
+        _displayPlayhead = TrimSelectionMath.ClampPosition(seconds, DurationSeconds);
         SeekRequested?.Invoke(this, new TrimSeekRequestedEventArgs(_displayPlayhead));
-        RefreshTimeline();
+        RefreshPlayhead();
     }
 
-    private static double ClampMarkerLeft(
-        double centerX,
-        double markerWidth,
-        double selectionStartX,
-        double selectionEndX)
+    private static double GetTrackWidth(double width)
     {
-        double maximumLeft = Math.Max(selectionStartX, selectionEndX - markerWidth);
-        return Math.Clamp(centerX - markerWidth / 2d, selectionStartX, maximumLeft);
+        return Math.Max(0d, width - HandleWidth * 2d);
     }
 
     private double SecondsToX(double seconds, double width)
     {
-        return DurationSeconds <= 0d ? 0d : Math.Clamp(seconds / DurationSeconds * width, 0d, width);
+        return HasDuration()
+            ? HandleWidth + Math.Clamp(seconds / DurationSeconds, 0d, 1d) * GetTrackWidth(width)
+            : HandleWidth;
     }
 
     private double XToSeconds(double x, double width)
     {
-        return width <= 0d ? 0d : Math.Clamp(x / width * DurationSeconds, 0d, DurationSeconds);
-    }
-
-    private enum DragTarget
-    {
-        None,
-        Start,
-        End,
-        Playhead
+        double trackWidth = GetTrackWidth(width);
+        return trackWidth <= 0d
+            ? 0d
+            : Math.Clamp((x - HandleWidth) / trackWidth * DurationSeconds, 0d, DurationSeconds);
     }
 }
