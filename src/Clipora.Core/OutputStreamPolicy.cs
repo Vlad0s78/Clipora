@@ -26,6 +26,30 @@ public static class OutputStreamPolicy
         "mov_text",
     };
 
+    private static readonly HashSet<string> Mp4AudioCodecs = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "aac",
+        "ac3",
+        "eac3",
+        "alac",
+        "mp3",
+    };
+
+    /// <summary>
+    /// Tells whether the audio of a file may be copied when its container changes.
+    /// </summary>
+    public static bool CanCopyAudio(IEnumerable<string> codecs, string inputExtension, string outputExtension)
+    {
+        ArgumentNullException.ThrowIfNull(codecs);
+        ArgumentNullException.ThrowIfNull(inputExtension);
+        ArgumentNullException.ThrowIfNull(outputExtension);
+
+        // MOV и MP4 устроены одинаково, но несжатый звук из MOV в MP4 играют не все программы.
+        return outputExtension.Equals(".mkv", StringComparison.OrdinalIgnoreCase) ||
+            inputExtension.Equals(outputExtension, StringComparison.OrdinalIgnoreCase) ||
+            inputExtension.Equals(".mov", StringComparison.OrdinalIgnoreCase) && codecs.All(Mp4AudioCodecs.Contains);
+    }
+
     public static bool CanKeepAudio(string codec)
     {
         return !string.IsNullOrWhiteSpace(codec) && !UnsupportedAudioCodecs.Contains(codec);

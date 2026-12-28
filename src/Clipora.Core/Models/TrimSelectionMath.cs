@@ -58,7 +58,7 @@ public static class TrimSelectionMath
     {
         position = ClampPosition(position, duration);
         end = ClampPosition(end, duration);
-        return Normalize(position, position >= end ? duration : end, duration);
+        return Normalize(position, position > end - MinimumSelectionSeconds ? duration : end, duration);
     }
 
     /// <summary>
@@ -69,21 +69,29 @@ public static class TrimSelectionMath
     {
         position = ClampPosition(position, duration);
         start = ClampPosition(start, duration);
-        return Normalize(position <= start ? 0d : start, position, duration);
+        return Normalize(position < start + MinimumSelectionSeconds ? 0d : start, position, duration);
     }
 
     /// <summary>
-    /// Keeps a playhead that was inside the selection inside it. A playhead the user parked outside stays put.
+    /// Moves the whole fragment and keeps its length.
     /// </summary>
-    public static double FollowSelection(
-        double playhead,
-        double previousStart,
-        double previousEnd,
-        double start,
-        double end)
+    public static (double Start, double End) Move(double start, double length, double duration)
     {
-        bool wasInside = playhead >= previousStart && playhead <= previousEnd;
-        return wasInside && end >= start ? Math.Clamp(playhead, start, end) : playhead;
+        duration = NormalizeDuration(duration);
+        length = Math.Clamp(length, 0d, duration);
+        start = Math.Clamp(NormalizeValue(start), 0d, duration - length);
+        return (start, start + length);
+    }
+
+    /// <summary>
+    /// Rounds a moment to the nearest frame of the file.
+    /// </summary>
+    public static double SnapToFrame(double seconds, double framesPerSecond, double duration)
+    {
+        double value = ClampPosition(seconds, duration);
+        return framesPerSecond > 0d && double.IsFinite(framesPerSecond)
+            ? ClampPosition(Math.Round(value * framesPerSecond) / framesPerSecond, duration)
+            : value;
     }
 
     /// <summary>
@@ -94,15 +102,6 @@ public static class TrimSelectionMath
         bool isAtSelectionEnd = Math.Abs(position - end) <= PlaybackEdgeToleranceSeconds;
         bool isAtVideoEnd = position >= duration - PlaybackEdgeToleranceSeconds;
         return isAtSelectionEnd || isAtVideoEnd ? start : position;
-    }
-
-    public static string FormatTimestamp(TimeSpan timestamp)
-    {
-        timestamp = timestamp < TimeSpan.Zero ? TimeSpan.Zero : timestamp;
-        long hours = (long)timestamp.TotalHours;
-        return hours > 0
-            ? $"{hours:00}:{timestamp.Minutes:00}:{timestamp.Seconds:00}.{timestamp.Milliseconds:000}"
-            : $"{timestamp.Minutes:00}:{timestamp.Seconds:00}.{timestamp.Milliseconds:000}";
     }
 
     private static double NormalizeDuration(double duration)

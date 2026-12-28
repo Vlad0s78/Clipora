@@ -30,6 +30,14 @@ public sealed class FfprobeServiceTests
         Assert.Equal(TimeSpan.FromSeconds(expectedSeconds), FfprobeService.ParseKeyframeTime(output));
     }
 
+    [Fact]
+    public void ParseKeyframeTimes_KeepsOnlyKeyframes()
+    {
+        Assert.Equal(
+            [0d, 2d],
+            FfprobeService.ParseKeyframeTimes("0.000000,K__\r\n0.016667,___\r\n2.000000,K__\r\n"));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("N/A,K__")]

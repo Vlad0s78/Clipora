@@ -156,6 +156,30 @@ public sealed class TrimShortcutPolicyTests
     }
 }
 
+public sealed class TrimShortcutCompletionTests
+{
+    // Настройки прежней версии знают только три команды, и любая из них могла занять новую стандартную клавишу.
+    [Fact]
+    public void Complete_KeepsSavedKeysAndGivesNewCommandsFreeOnes()
+    {
+        Dictionary<TrimShortcutAction, ShortcutGesture> saved = new()
+        {
+            [TrimShortcutAction.PlayPause] = new ShortcutGesture(ShortcutKey.J),
+            [TrimShortcutAction.SetStart] = new ShortcutGesture(ShortcutKey.A),
+            [TrimShortcutAction.SetEnd] = new ShortcutGesture(ShortcutKey.O),
+        };
+
+        TrimShortcutBindings bindings = TrimShortcutPolicy.Complete(saved);
+
+        Assert.Equal(ShortcutKey.J, bindings.PlayPause.Key);
+        Assert.Equal(ShortcutKey.B, bindings.PlayBackward.Key);
+        Assert.Equal(ShortcutKey.K, bindings.Stop.Key);
+        Assert.True(TrimShortcutPolicy.TryNormalize(bindings, out _, out _));
+        Assert.Equal(TrimShortcutAction.PlayBackward, bindings.Find(new ShortcutGesture(ShortcutKey.B)));
+        Assert.Null(bindings.Find(new ShortcutGesture(ShortcutKey.Z)));
+    }
+}
+
 public sealed class TrimShortcutServiceTests
 {
     [Fact]

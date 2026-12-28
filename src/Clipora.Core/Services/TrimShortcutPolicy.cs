@@ -22,12 +22,8 @@ public static class TrimShortcutPolicy
             return false;
         }
 
-        ShortcutGesture[] gestures =
-        [
-            bindings.PlayPause,
-            bindings.SetStart,
-            bindings.SetEnd,
-        ];
+        TrimShortcutAction[] actions = Enum.GetValues<TrimShortcutAction>();
+        ShortcutGesture[] gestures = actions.Select(bindings.Get).ToArray();
         foreach (ShortcutGesture gesture in gestures)
         {
             if (!IsAssignable(gesture, out error))
@@ -42,13 +38,38 @@ public static class TrimShortcutPolicy
             return false;
         }
 
-        normalized = bindings with
+        normalized = actions.Aggregate(bindings, static (current, action) =>
         {
-            PlayPause = new ShortcutGesture(bindings.PlayPause.Key, bindings.PlayPause.Modifiers & SupportedModifiers),
-            SetStart = new ShortcutGesture(bindings.SetStart.Key, bindings.SetStart.Modifiers & SupportedModifiers),
-            SetEnd = new ShortcutGesture(bindings.SetEnd.Key, bindings.SetEnd.Modifiers & SupportedModifiers),
-        };
+            ShortcutGesture gesture = current.Get(action);
+            return current.With(action, gesture with { Modifiers = gesture.Modifiers & SupportedModifiers });
+        });
         return true;
+    }
+
+    /// <summary>
+    /// Fills in commands missing from saved settings. A default key that the user already gave to another
+    /// command is replaced with a free one, so older custom shortcuts are never lost.
+    /// </summary>
+    public static TrimShortcutBindings Complete(IReadOnlyDictionary<TrimShortcutAction, ShortcutGesture> saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        TrimShortcutBindings bindings = TrimShortcutBindings.Default;
+        HashSet<ShortcutGesture> used = [.. saved.Values];
+        foreach (TrimShortcutAction action in Enum.GetValues<TrimShortcutAction>())
+        {
+            if (!saved.TryGetValue(action, out ShortcutGesture gesture))
+            {
+                gesture = bindings.Get(action);
+                for (ShortcutKey key = ShortcutKey.A; !used.Add(gesture); key++)
+                {
+                    gesture = new ShortcutGesture(key);
+                }
+            }
+
+            bindings = bindings.With(action, gesture);
+        }
+
+        return bindings;
     }
 
     public static bool IsAssignable(

@@ -258,6 +258,9 @@ public enum TrimShortcutAction
     PlayPause,
     SetStart,
     SetEnd,
+    PlayBackward,
+    Stop,
+    PlayForward,
 }
 
 public enum TrimShortcutValidationError
@@ -282,6 +285,12 @@ public sealed record TrimShortcutBindings
 
     public ShortcutGesture SetEnd { get; init; } = new(ShortcutKey.O);
 
+    public ShortcutGesture PlayBackward { get; init; } = new(ShortcutKey.J);
+
+    public ShortcutGesture Stop { get; init; } = new(ShortcutKey.K);
+
+    public ShortcutGesture PlayForward { get; init; } = new(ShortcutKey.L);
+
     public ShortcutGesture Get(TrimShortcutAction action)
     {
         return action switch
@@ -289,7 +298,37 @@ public sealed record TrimShortcutBindings
             TrimShortcutAction.PlayPause => PlayPause,
             TrimShortcutAction.SetStart => SetStart,
             TrimShortcutAction.SetEnd => SetEnd,
+            TrimShortcutAction.PlayBackward => PlayBackward,
+            TrimShortcutAction.Stop => Stop,
+            TrimShortcutAction.PlayForward => PlayForward,
             _ => throw new ArgumentOutOfRangeException(nameof(action), action, null),
         };
+    }
+
+    public TrimShortcutBindings With(TrimShortcutAction action, ShortcutGesture gesture)
+    {
+        return action switch
+        {
+            TrimShortcutAction.PlayPause => this with { PlayPause = gesture },
+            TrimShortcutAction.SetStart => this with { SetStart = gesture },
+            TrimShortcutAction.SetEnd => this with { SetEnd = gesture },
+            TrimShortcutAction.PlayBackward => this with { PlayBackward = gesture },
+            TrimShortcutAction.Stop => this with { Stop = gesture },
+            TrimShortcutAction.PlayForward => this with { PlayForward = gesture },
+            _ => throw new ArgumentOutOfRangeException(nameof(action), action, null),
+        };
+    }
+
+    public TrimShortcutAction? Find(ShortcutGesture gesture)
+    {
+        foreach (TrimShortcutAction action in Enum.GetValues<TrimShortcutAction>())
+        {
+            if (Get(action) == gesture)
+            {
+                return action;
+            }
+        }
+
+        return null;
     }
 }

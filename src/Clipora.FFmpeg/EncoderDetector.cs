@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Globalization;
 using System.Text;
 using Clipora.Core;
 using Clipora.Core.Interfaces;
@@ -24,13 +23,31 @@ public sealed class EncoderDetector : IEncoderDetector
         CompressionProfile.SoftwareAv1FallbackEncoder
     ];
 
+    /// <summary>
+    /// The bundled software encoder. It needs no GPU, so it can finish a job that the GPU could not.
+    /// </summary>
+    internal static readonly EncoderCapability SoftwareFallback = new(
+        CompressionProfile.SoftwareAv1FallbackEncoder,
+        IsAvailable: true,
+        IsHardwareAccelerated: false,
+        Diagnostic: null);
+
     private readonly IBundledToolResolver _toolResolver;
+    private readonly Func<string, string, bool, CancellationToken, Task<EncoderCapability>> _probe;
     private readonly SemaphoreSlim _detectionLock = new(1, 1);
     private IReadOnlyList<EncoderCapability>? _detectedCapabilities;
 
     public EncoderDetector(IBundledToolResolver toolResolver)
+        : this(toolResolver, ProbeAsync)
+    {
+    }
+
+    internal EncoderDetector(
+        IBundledToolResolver toolResolver,
+        Func<string, string, bool, CancellationToken, Task<EncoderCapability>> probe)
     {
         _toolResolver = toolResolver ?? throw new ArgumentNullException(nameof(toolResolver));
+        _probe = probe;
     }
 
     public async Task<IReadOnlyList<EncoderCapability>> DetectAsync(
@@ -60,8 +77,19 @@ public sealed class EncoderDetector : IEncoderDetector
             foreach (string encoderName in PreferredEncoderNames)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                EncoderCapability capability = await ProbeAsync(ffmpegPath, encoderName, cancellationToken)
+                EncoderCapability capability = await _probe(ffmpegPath, encoderName, false, cancellationToken)
                     .ConfigureAwait(false);
+                if (!capability.IsAvailable && VideoEncoderArguments.HasBasicOptions(encoderName))
+                {
+                    EncoderCapability basic = await _probe(ffmpegPath, encoderName, true, cancellationToken)
+                        .ConfigureAwait(false);
+
+                    // Причина первого отказа важнее: по ней видно, чего не хватило видеокарте.
+                    capability = basic.IsAvailable
+                        ? basic with { UsesBasicOptions = true, Diagnostic = capability.Diagnostic }
+                        : capability;
+                }
+
                 capabilities.Add(capability);
 
                 // Профиль всегда берёт первый доступный кодировщик, поэтому остальные пробы не нужны.
@@ -87,7 +115,10 @@ public sealed class EncoderDetector : IEncoderDetector
         }
     }
 
-    internal static ProcessStartInfo CreateStartInfo(string ffmpegPath, string encoderName)
+    internal static ProcessStartInfo CreateStartInfo(
+        string ffmpegPath,
+        string encoderName,
+        bool usesBasicOptions = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(ffmpegPath);
         ArgumentException.ThrowIfNullOrWhiteSpace(encoderName);
@@ -114,66 +145,8 @@ public sealed class EncoderDetector : IEncoderDetector
             "-frames:v", "1",
             "-an",
             "-sn",
-            "-dn",
-            "-c:v", encoderName);
-
-        switch (encoderName)
-        {
-            case CompressionProfile.NvidiaAv1Encoder:
-                AddArguments(
-                    startInfo,
-                    "-preset", CompressionProfile.NvidiaAv1Preset,
-                    "-rc", "vbr",
-                    "-cq", FormatInteger(CompressionProfile.Av1Quality),
-                    "-b_ref_mode", "middle");
-                break;
-            case CompressionProfile.IntelAv1Encoder:
-                AddArguments(
-                    startInfo,
-                    "-preset", CompressionProfile.IntelAv1Preset,
-                    "-global_quality", FormatInteger(CompressionProfile.Av1Quality));
-                break;
-            case CompressionProfile.AmdAv1Encoder:
-                AddArguments(
-                    startInfo,
-                    "-quality", CompressionProfile.AmdAv1QualityPreset,
-                    "-rc", "qvbr",
-                    "-qvbr_quality_level", FormatInteger(CompressionProfile.Av1Quality));
-                break;
-            case CompressionProfile.NvidiaHevcEncoder:
-                AddArguments(
-                    startInfo,
-                    "-preset", CompressionProfile.NvidiaHevcPreset,
-                    "-tune", CompressionProfile.NvidiaHevcTune,
-                    "-rc", "vbr",
-                    "-cq", FormatInteger(CompressionProfile.HevcQuality),
-                    "-b:v", "0",
-                    "-multipass", "qres",
-                    "-spatial-aq", "1",
-                    "-temporal-aq", "1",
-                    "-b_ref_mode", "middle");
-                break;
-            case CompressionProfile.IntelHevcEncoder:
-                AddArguments(
-                    startInfo,
-                    "-preset", CompressionProfile.IntelHevcPreset,
-                    "-global_quality", FormatInteger(CompressionProfile.HevcQuality));
-                break;
-            case CompressionProfile.AmdHevcEncoder:
-                AddArguments(
-                    startInfo,
-                    "-quality", CompressionProfile.AmdHevcQualityPreset,
-                    "-rc", "qvbr",
-                    "-qvbr_quality_level", FormatInteger(CompressionProfile.HevcQuality));
-                break;
-            case CompressionProfile.SoftwareAv1FallbackEncoder:
-                AddArguments(
-                    startInfo,
-                    "-preset", CompressionProfile.SoftwareAv1FallbackPreset,
-                    "-crf", FormatInteger(CompressionProfile.SoftwareAv1FallbackCrf));
-                break;
-        }
-
+            "-dn");
+        AddArguments(startInfo, [.. VideoEncoderArguments.Create(encoderName, QualityLevel.Balanced, usesBasicOptions)]);
         AddArguments(startInfo, "-f", "null", "-");
         return startInfo;
     }
@@ -181,9 +154,10 @@ public sealed class EncoderDetector : IEncoderDetector
     private static async Task<EncoderCapability> ProbeAsync(
         string ffmpegPath,
         string encoderName,
+        bool usesBasicOptions,
         CancellationToken cancellationToken)
     {
-        ProcessStartInfo startInfo = CreateStartInfo(ffmpegPath, encoderName);
+        ProcessStartInfo startInfo = CreateStartInfo(ffmpegPath, encoderName, usesBasicOptions);
         using Process process = new() { StartInfo = startInfo };
 
         try
@@ -295,11 +269,6 @@ public sealed class EncoderDetector : IEncoderDetector
         }
     }
 
-    private static string FormatInteger(int value)
-    {
-        return value.ToString(CultureInfo.InvariantCulture);
-    }
-
     private static string FormatDiagnostic(string diagnostic)
     {
         const int maximumLength = 2048;
@@ -313,7 +282,3 @@ public sealed class EncoderDetector : IEncoderDetector
         return string.Concat(value.AsSpan(0, maximumLength), "…");
     }
 }
-
-
-
-

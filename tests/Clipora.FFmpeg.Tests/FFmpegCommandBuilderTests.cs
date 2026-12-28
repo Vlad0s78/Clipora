@@ -37,7 +37,7 @@ public sealed class FFmpegCommandBuilderTests
                 "-nostats",
                 "-n",
                 "-ss",
-                "2.5",
+                "2.501",
                 "-i",
                 inputPath,
                 "-t",
@@ -93,7 +93,7 @@ public sealed class FFmpegCommandBuilderTests
             "-rc",
             "vbr",
             "-cq",
-            "35",
+            "31",
             "-b_ref_mode",
             "middle");
         AssertOrderedSequence(command.Arguments, "-c:a", "copy");
@@ -120,7 +120,7 @@ public sealed class FFmpegCommandBuilderTests
             "-preset", "p5",
             "-tune", "hq",
             "-rc", "vbr",
-            "-cq", "30",
+            "-cq", "26",
             "-b:v", "0",
             "-multipass", "qres",
             "-spatial-aq", "1",
@@ -131,7 +131,7 @@ public sealed class FFmpegCommandBuilderTests
     }
 
     [Fact]
-    public void Build_CompressWithSoftwareAv1Fallback_UsesPreset10Crf40()
+    public void Build_CompressWithSoftwareAv1Fallback_UsesMeasuredProfile()
     {
         EncodeJob job = CreateJob(
             @"D:\video\input.mkv",
@@ -142,7 +142,7 @@ public sealed class FFmpegCommandBuilderTests
 
         FfmpegCommand command = _builder.Build(job);
 
-        AssertOrderedSequence(command.Arguments, "-c:v", "libsvtav1", "-preset", "10", "-crf", "40");
+        AssertOrderedSequence(command.Arguments, "-c:v", "libsvtav1", "-preset", "8", "-crf", "31");
         AssertOrderedSequence(command.Arguments, "-c:a", "aac", "-b:a", "128k");
         AssertOrderedSequence(command.Arguments, "-map_metadata", "0", "-map_chapters", "0");
     }
@@ -165,8 +165,8 @@ public sealed class FFmpegCommandBuilderTests
     }
 
     [Theory]
-    [InlineData("av1_qsv", "-global_quality", "35")]
-    [InlineData("av1_amf", "-qvbr_quality_level", "35")]
+    [InlineData("av1_qsv", "-global_quality", "31")]
+    [InlineData("av1_amf", "-qvbr_quality_level", "31")]
     public void Build_HardwareAv1FallbacksUseTheSameFixedQuality(
         string encoderName,
         string qualityOption,
@@ -186,8 +186,8 @@ public sealed class FFmpegCommandBuilderTests
     }
 
     [Theory]
-    [InlineData("hevc_qsv", "-preset", "medium", "-global_quality", "30")]
-    [InlineData("hevc_amf", "-quality", "quality", "-qvbr_quality_level", "30")]
+    [InlineData("hevc_qsv", "-preset", "medium", "-global_quality", "26")]
+    [InlineData("hevc_amf", "-quality", "quality", "-qvbr_quality_level", "26")]
     public void Build_HardwareHevcFallbacksUseVendorSpecificFixedQuality(
         string encoderName,
         string presetOption,
@@ -305,6 +305,56 @@ public sealed class FFmpegCommandBuilderTests
 
         Assert.Equal(["0:V:0", "0:1", "0:2", "0:4", "0:5"], GetMappedStreams(command));
         AssertOrderedSequence(command.Arguments, "-c:a", "copy", "-c:s", "copy");
+    }
+
+    [Theory]
+    [InlineData(EncodeMode.Compress, new[] { "0:V:0", "0:2" })]
+    [InlineData(EncodeMode.Copy, new[] { "0", "-0:1", "-0:3" })]
+    public void Build_SelectedAudioTracks_ExcludesTheRest(EncodeMode mode, string[] expected)
+    {
+        const string inputPath = @"D:\Видео\запись OBS.mkv";
+        EncodeJob job = CreateJob(
+            inputPath,
+            @"D:\Видео\результат.tmp.mkv",
+            @"D:\Видео\результат.mkv",
+            mode,
+            "hevc_nvenc",
+            source: TestVideos.Create(
+                inputPath,
+                audio: [TestVideos.Audio(1), TestVideos.Audio(2), TestVideos.Audio(3)])) with
+        {
+            AudioStreamIndexes = new HashSet<int> { 2 },
+        };
+
+        Assert.Equal(expected, GetMappedStreams(_builder.Build(job)));
+    }
+
+    [Fact]
+    public void Build_Copy_KeepsWholeFileWithoutSeekingOrEncoding()
+    {
+        EncodeJob job = CreateJob(
+            @"D:\video\input.mp4",
+            @"D:\video\output.tmp.mp4",
+            @"D:\video\output.mp4",
+            EncodeMode.Copy,
+            "hevc_nvenc");
+
+        IReadOnlyList<string> arguments = _builder.Build(job).Arguments;
+
+        AssertOrderedSequence(arguments, "-c", "copy");
+        Assert.DoesNotContain("-ss", arguments);
+        Assert.DoesNotContain("-c:v", arguments);
+    }
+
+    [Theory]
+    [InlineData(QualityLevel.Original, "21")]
+    [InlineData(QualityLevel.Balanced, "26")]
+    [InlineData(QualityLevel.Smaller, "32")]
+    public void Build_QualityLevel_ChangesOnlyConstantQuality(QualityLevel quality, string expected)
+    {
+        EncodeJob job = CreateHardwareJob() with { Quality = quality };
+
+        AssertOrderedSequence(_builder.Build(job).Arguments, "-rc", "vbr", "-cq", expected, "-b:v", "0");
     }
 
     [Fact]

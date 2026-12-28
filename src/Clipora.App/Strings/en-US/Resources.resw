@@ -2,239 +2,196 @@
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
-  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="HomeDropTitle.Text" xml:space="preserve"><value>Drop video here</value></data>
-  <data name="HomeDropSubtitle.Text" xml:space="preserve"><value>or browse a file</value></data>
-  <data name="BrowseButtonText.Text" xml:space="preserve"><value>Browse</value></data>
-  <data name="AnalyzeLoadingTitle.Text" xml:space="preserve"><value>Analyzing video</value></data>
-  <data name="AnalyzeLoadingDescription.Text" xml:space="preserve"><value>Reading streams and media properties.</value></data>
-  <data name="ChooseAnotherButtonText.Text" xml:space="preserve"><value>Choose another video</value></data>
-  <data name="DurationLabel.Text" xml:space="preserve"><value>Duration</value></data>
-  <data name="FileSizeLabel.Text" xml:space="preserve"><value>File size</value></data>
-  <data name="BitrateLabel.Text" xml:space="preserve"><value>Bitrate</value></data>
-  <data name="VideoCodecLabel.Text" xml:space="preserve"><value>Video codec</value></data>
-  <data name="ResolutionLabel.Text" xml:space="preserve"><value>Resolution</value></data>
-  <data name="FrameRateLabel.Text" xml:space="preserve"><value>Frame rate</value></data>
-  <data name="AudioLabel.Text" xml:space="preserve"><value>Audio</value></data>
-  <data name="ColorLabel.Text" xml:space="preserve"><value>Pixel format / range</value></data>
-  <data name="TracksLabel.Text" xml:space="preserve"><value>Audio / subtitle tracks</value></data>
-  <data name="UnknownValue" xml:space="preserve"><value>Unknown</value></data>
-  <data name="ResolutionValueFormat" xml:space="preserve"><value>{0} × {1}</value></data>
-  <data name="FrameRateValueFormat" xml:space="preserve"><value>{0:0.##} FPS</value></data>
-  <data name="TracksValueFormat" xml:space="preserve"><value>{0} / {1}</value></data>
-  <data name="CodecProfileValueFormat" xml:space="preserve"><value>{0} · {1}</value></data>
-  <data name="SampleRateValueFormat" xml:space="preserve"><value>{0:0.##} kHz</value></data>
-  <data name="AudioValueFormat" xml:space="preserve"><value>{0} · {1} ch · {2}</value></data>
-  <data name="ColorValueFormat" xml:space="preserve"><value>{0} · {1}</value></data>
-  <data name="HdrValue" xml:space="preserve"><value>HDR</value></data>
-  <data name="SdrValue" xml:space="preserve"><value>SDR</value></data>
-  <data name="FullColorRangeValue" xml:space="preserve"><value>full</value></data>
-  <data name="LimitedColorRangeValue" xml:space="preserve"><value>TV range</value></data>
-  <data name="BytesValueFormat" xml:space="preserve"><value>{0:0.##} B</value></data>
-  <data name="KibibytesValueFormat" xml:space="preserve"><value>{0:0.##} KB</value></data>
-  <data name="MebibytesValueFormat" xml:space="preserve"><value>{0:0.##} MB</value></data>
-  <data name="GibibytesValueFormat" xml:space="preserve"><value>{0:0.##} GB</value></data>
-  <data name="BitsValueFormat" xml:space="preserve"><value>{0:0.##} bps</value></data>
-  <data name="KilobitsValueFormat" xml:space="preserve"><value>{0:0.##} kbps</value></data>
-  <data name="MegabitsValueFormat" xml:space="preserve"><value>{0:0.##} Mbps</value></data>
-  <data name="UnsupportedVideoTitle" xml:space="preserve"><value>Unsupported video</value></data>
-  <data name="UnsupportedVideoDescription" xml:space="preserve"><value>Choose an MP4, MKV, MOV, AVI, or WebM file.</value></data>
-  <data name="AnalyzeErrorTitle" xml:space="preserve"><value>Couldn't read the video</value></data>
-  <data name="AnalyzeErrorDescription" xml:space="preserve"><value>The file may be damaged or use an unsupported media format.</value></data>
-  <data name="CompressVideoButtonText.Text" xml:space="preserve"><value>Compress video</value></data>
-  <data name="BrowseButton.AutomationProperties.Name" xml:space="preserve"><value>Browse for a video</value></data>
-  <data name="ChooseAnotherButton.AutomationProperties.Name" xml:space="preserve"><value>Choose another video</value></data>
-  <data name="CompressVideoButton.AutomationProperties.Name" xml:space="preserve"><value>Compress video</value></data>
-  <data name="CancelCompressionButton.AutomationProperties.Name" xml:space="preserve"><value>Cancel compression</value></data>
-  <data name="RetryCompressionButton.AutomationProperties.Name" xml:space="preserve"><value>Retry compression</value></data>
-  <data name="RetryProcessingButton.AutomationProperties.Name" xml:space="preserve"><value>Retry the current operation</value></data>
-  <data name="BackToVideoButton.AutomationProperties.Name" xml:space="preserve"><value>Back to video</value></data>
-  <data name="LegacyCompressionProgressTitle.Text" xml:space="preserve"><value>Compressing video</value></data>
-  <data name="CompressionProgress.AutomationProperties.Name" xml:space="preserve"><value>Video compression progress</value></data>
-  <data name="ProgressFpsLabel.Text" xml:space="preserve"><value>Frame rate</value></data>
-  <data name="ProgressSpeedLabel.Text" xml:space="preserve"><value>Speed</value></data>
-  <data name="ProgressElapsedLabel.Text" xml:space="preserve"><value>Elapsed</value></data>
-  <data name="ProgressEtaLabel.Text" xml:space="preserve"><value>Remaining</value></data>
-  <data name="ProgressSizeLabel.Text" xml:space="preserve"><value>Current size</value></data>
-  <data name="CancelCompressionButtonText.Text" xml:space="preserve"><value>Cancel</value></data>
-  <data name="LegacyCompressionSuccessTitle.Text" xml:space="preserve"><value>Video compressed</value></data>
-  <data name="LegacyCompressionSuccessDescription.Text" xml:space="preserve"><value>A new copy was saved next to the original file.</value></data>
-  <data name="OutputPathLabel.Text" xml:space="preserve"><value>Output file</value></data>
-  <data name="LegacyOriginalSizeResultLabel.Text" xml:space="preserve"><value>Original size</value></data>
-  <data name="OutputSizeResultLabel.Text" xml:space="preserve"><value>Compressed size</value></data>
-  <data name="BackToVideoButtonText.Text" xml:space="preserve"><value>Back to video</value></data>
-  <data name="RetryCompressionButtonText.Text" xml:space="preserve"><value>Retry</value></data>
-  <data name="CompressionErrorTitle" xml:space="preserve"><value>Couldn't compress the video</value></data>
-  <data name="CompressionErrorDescription" xml:space="preserve"><value>The original file is unchanged. Try again or choose another video.</value></data>
-  <data name="UnknownProgressValue" xml:space="preserve"><value>—</value></data>
-  <data name="ProgressPercentFormat" xml:space="preserve"><value>{0:0}%</value></data>
-  <data name="ProgressFramesPerSecondFormat" xml:space="preserve"><value>{0:0.#} FPS</value></data>
-  <data name="ProgressSpeedFormat" xml:space="preserve"><value>{0:0.##}×</value></data>
-  <data name="CompressionSavingsFormat" xml:space="preserve"><value>Saved {0} ({1:0.#}%)</value></data>
-  <data name="CompressionIncreaseFormat" xml:space="preserve"><value>File size increased by {0} ({1:0.#}%)</value></data>
-  <data name="CompressionSizeUnchanged" xml:space="preserve"><value>File size did not change</value></data>
-  <data name="OpenTrimEditorButtonText.Text" xml:space="preserve"><value>Trim video</value></data>
-  <data name="OpenTrimEditorButton.AutomationProperties.Name" xml:space="preserve"><value>Open the trim editor</value></data>
-  <data name="CloseTrimEditorButton.AutomationProperties.Name" xml:space="preserve"><value>Back to video</value></data>
-  <data name="TrimEditorTitle.Text" xml:space="preserve"><value>Selected fragment</value></data>
-  <data name="TrimTimeline.AutomationProperties.Name" xml:space="preserve"><value>Video trim range</value></data>
-  <data name="TrimTimeline.AutomationProperties.HelpText" xml:space="preserve"><value>Drag the range edges. Arrows move the preview, Ctrl+arrows adjust the start, and Shift+arrows adjust the end.</value></data>
-  <data name="TrimTimelineTitle.Text" xml:space="preserve"><value>Timeline</value></data>
-  <data name="TrimTimelineSelectedLabel.Text" xml:space="preserve"><value>Selected</value></data>
-  <data name="TrimStartLabel.Text" xml:space="preserve"><value>Start</value></data>
-  <data name="TrimEndLabel.Text" xml:space="preserve"><value>End</value></data>
-  <data name="TrimSelectionDurationLabel.Text" xml:space="preserve"><value>Selection duration</value></data>
-  <data name="TrimAndCompressButtonText.Text" xml:space="preserve"><value>Trim and compress</value></data>
-  <data name="TrimAndCompressButtonHint.Text" xml:space="preserve"><value>Reduce file size</value></data>
-  <data name="TrimAndCompressButton.AutomationProperties.Name" xml:space="preserve"><value>Trim and compress the selected range</value></data>
-  <data name="TrimOnlyButtonText.Text" xml:space="preserve"><value>Trim only</value></data>
-  <data name="TrimOnlyHint" xml:space="preserve"><value>Without re-encoding</value></data>
-  <data name="TrimOnlyButton.AutomationProperties.Name" xml:space="preserve"><value>Trim without compression</value></data>
-  <data name="ResetTrimSelectionButtonText.Text" xml:space="preserve"><value>Reset</value></data>
-  <data name="ResetTrimSelectionButton.AutomationProperties.Name" xml:space="preserve"><value>Reset the selected range</value></data>
-  <data name="PreviewRewindButton.AutomationProperties.Name" xml:space="preserve"><value>Move preview five seconds back</value></data>
-  <data name="PreviewRewindButton.ToolTipService.ToolTip" xml:space="preserve"><value>Back 5 seconds</value></data>
-  <data name="PreviewPlayPauseButton.AutomationProperties.Name" xml:space="preserve"><value>Play or pause preview</value></data>
-  <data name="PreviewPlayPauseButton.ToolTipService.ToolTip" xml:space="preserve"><value>Play or pause</value></data>
-  <data name="PreviewForwardButton.AutomationProperties.Name" xml:space="preserve"><value>Move preview five seconds forward</value></data>
-  <data name="PreviewForwardButton.ToolTipService.ToolTip" xml:space="preserve"><value>Forward 5 seconds</value></data>
-  <data name="CancelProcessingButtonText.Text" xml:space="preserve"><value>Cancel</value></data>
-  <data name="CancelProcessingButton.AutomationProperties.Name" xml:space="preserve"><value>Cancel the current operation</value></data>
-  <data name="OperationCompressionProgressTitle" xml:space="preserve"><value>Compressing video</value></data>
-  <data name="OperationCompressionProgressAutomationName" xml:space="preserve"><value>Video compression progress</value></data>
-  <data name="OperationCompressionSuccessTitle" xml:space="preserve"><value>Video compressed</value></data>
-  <data name="OperationCompressionSuccessDescription" xml:space="preserve"><value>A new copy was saved next to the original file.</value></data>
-  <data name="OperationTrimCompressProgressTitle" xml:space="preserve"><value>Trimming and compressing video</value></data>
-  <data name="OperationTrimCompressProgressAutomationName" xml:space="preserve"><value>Video trim and compression progress</value></data>
-  <data name="OperationTrimCompressSuccessTitle" xml:space="preserve"><value>Selection trimmed and compressed</value></data>
-  <data name="OperationTrimCompressSuccessDescription" xml:space="preserve"><value>The selected range was saved as a new compressed copy.</value></data>
-  <data name="OperationTrimOnlyProgressTitle" xml:space="preserve"><value>Trimming video</value></data>
-  <data name="OperationTrimOnlyProgressAutomationName" xml:space="preserve"><value>Video trim progress</value></data>
-  <data name="OperationTrimOnlySuccessTitle" xml:space="preserve"><value>Video trimmed</value></data>
-  <data name="OperationTrimOnlySuccessDescription" xml:space="preserve"><value>The selected range was saved as a new copy without re-encoding.</value></data>
-  <data name="ResultOriginalSizeLabel" xml:space="preserve"><value>Original file</value></data>
-  <data name="ResultCompressedSizeLabel" xml:space="preserve"><value>Compressed size</value></data>
-  <data name="ResultTrimmedSizeLabel" xml:space="preserve"><value>New copy</value></data>
-  <data name="TrimSourceUnchangedResult" xml:space="preserve"><value>The original video is unchanged</value></data>
-  <data name="TrimCompressErrorTitle" xml:space="preserve"><value>Couldn't trim and compress the video</value></data>
-  <data name="TrimCompressErrorDescription" xml:space="preserve"><value>The original file is unchanged. Check the range and try again.</value></data>
-  <data name="TrimOnlyErrorTitle" xml:space="preserve"><value>Couldn't trim the video</value></data>
-  <data name="TrimOnlyErrorDescription" xml:space="preserve"><value>The original file is unchanged. Check the range and try again.</value></data>
-  <data name="PreviewUnavailableWarning" xml:space="preserve"><value>Preview is unavailable for this format. Range selection and trim operations still work.</value></data>
-  <data name="TrimDurationResultFormat" xml:space="preserve"><value>Actual duration: {0}{1} (selected {2})</value></data>
-  <data name="TrimDurationResultUnavailableFormat" xml:space="preserve"><value>Selected: {0} · the original video is unchanged</value></data>
-  <data name="TitleBarSettingsButton.AutomationProperties.Name" xml:space="preserve"><value>Open settings</value></data>
-  <data name="TitleBarSettingsButton.ToolTipService.ToolTip" xml:space="preserve"><value>Settings</value></data>
-  <data name="TitleBarAboutButton.AutomationProperties.Name" xml:space="preserve"><value>Open app information</value></data>
-  <data name="TitleBarAboutButton.ToolTipService.ToolTip" xml:space="preserve"><value>About</value></data>
-  <data name="SettingsBackButton.AutomationProperties.Name" xml:space="preserve"><value>Return to video</value></data>
-  <data name="SettingsBackButton.ToolTipService.ToolTip" xml:space="preserve"><value>Back</value></data>
-  <data name="SettingsBackButtonText.Text" xml:space="preserve"><value>Back</value></data>
-  <data name="SettingsTitle.Text" xml:space="preserve"><value>Settings</value></data>
-  <data name="SettingsDescription.Text" xml:space="preserve"><value>Interface, output, controls, and technical log preferences.</value></data>
-  <data name="SettingsLanguageLabel.Text" xml:space="preserve"><value>Language</value></data>
-  <data name="SettingsLanguageDescription.Text" xml:space="preserve"><value>Choose the Clipora interface language.</value></data>
-  <data name="SettingsLanguageComboBox.AutomationProperties.Name" xml:space="preserve"><value>Interface language</value></data>
-  <data name="SettingsLanguageRussianItem.Content" xml:space="preserve"><value>Русский</value></data>
-  <data name="SettingsLanguageEnglishItem.Content" xml:space="preserve"><value>English</value></data>
-  <data name="SettingsRestartHint.Text" xml:space="preserve"><value>The new language will be applied after restarting Clipora.</value></data>
-  <data name="SettingsOutputHeading.Text" xml:space="preserve"><value>Output folder</value></data>
-  <data name="SettingsOutputDescription.Text" xml:space="preserve"><value>The original video always remains unchanged.</value></data>
-  <data name="SettingsOutputModeComboBox.AutomationProperties.Name" xml:space="preserve"><value>Output folder selection mode</value></data>
-  <data name="SettingsOutputSameFolderItem.Content" xml:space="preserve"><value>Next to the original video</value></data>
-  <data name="SettingsOutputCustomFolderItem.Content" xml:space="preserve"><value>Always use a selected folder</value></data>
-  <data name="SettingsOutputAskItem.Content" xml:space="preserve"><value>Ask before each operation</value></data>
-  <data name="SettingsCustomFolderPath.AutomationProperties.Name" xml:space="preserve"><value>Selected output folder</value></data>
-  <data name="SettingsChooseFolderButton.AutomationProperties.Name" xml:space="preserve"><value>Choose output folder</value></data>
-  <data name="SettingsChooseFolderButton.ToolTipService.ToolTip" xml:space="preserve"><value>Open folder picker</value></data>
-  <data name="SettingsChooseFolderButtonText.Text" xml:space="preserve"><value>Choose folder</value></data>
-  <data name="SettingsTechnicalLogHeading.Text" xml:space="preserve"><value>Technical log</value></data>
-  <data name="SettingsTechnicalLogDescription.Text" xml:space="preserve"><value>The log helps verify app and FFmpeg operation. Log recording stays enabled.</value></data>
-  <data name="SettingsTechnicalLogCheckBox.AutomationProperties.Name" xml:space="preserve"><value>Show technical log access</value></data>
-  <data name="SettingsTechnicalLogCheckBoxText.Text" xml:space="preserve"><value>Show the log path and open-folder button</value></data>
-  <data name="SettingsLogFolderLabel.Text" xml:space="preserve"><value>Log folder</value></data>
-  <data name="SettingsOpenLogsButton.AutomationProperties.Name" xml:space="preserve"><value>Open technical log folder</value></data>
-  <data name="SettingsOpenLogsButton.ToolTipService.ToolTip" xml:space="preserve"><value>Open folder in File Explorer</value></data>
-  <data name="SettingsOpenLogsButtonText.Text" xml:space="preserve"><value>Open folder</value></data>
-  <data name="SettingsShortcutsHeading.Text" xml:space="preserve"><value>Keyboard shortcuts</value></data>
-  <data name="SettingsShortcutsDescription.Text" xml:space="preserve"><value>Customize preview playback and the selected clip boundaries.</value></data>
-  <data name="SettingsRestoreShortcutsButton.AutomationProperties.Name" xml:space="preserve"><value>Restore default keyboard shortcuts</value></data>
-  <data name="SettingsRestoreShortcutsButton.AutomationProperties.HelpText" xml:space="preserve"><value>Restore Space, I, and O.</value></data>
-  <data name="SettingsRestoreShortcutsButton.ToolTipService.ToolTip" xml:space="preserve"><value>Restore default shortcuts</value></data>
-  <data name="SettingsRestoreShortcutsButtonText.Text" xml:space="preserve"><value>Restore defaults</value></data>
-  <data name="SettingsShortcutPlayPauseLabel.Text" xml:space="preserve"><value>Play / pause</value></data>
-  <data name="SettingsShortcutPlayPauseDescription.Text" xml:space="preserve"><value>Start or pause the preview</value></data>
-  <data name="SettingsShortcutPlayPauseButton.AutomationProperties.Name" xml:space="preserve"><value>Change the play and pause shortcut</value></data>
-  <data name="SettingsShortcutPlayPauseButton.AutomationProperties.HelpText" xml:space="preserve"><value>Press the button, then enter a new key combination.</value></data>
-  <data name="SettingsShortcutSetStartLabel.Text" xml:space="preserve"><value>Set start</value></data>
-  <data name="SettingsShortcutSetStartDescription.Text" xml:space="preserve"><value>Move the clip start to the current position</value></data>
-  <data name="SettingsShortcutSetStartButton.AutomationProperties.Name" xml:space="preserve"><value>Change the set start shortcut</value></data>
-  <data name="SettingsShortcutSetStartButton.AutomationProperties.HelpText" xml:space="preserve"><value>Press the button, then enter a new key combination.</value></data>
-  <data name="SettingsShortcutSetEndLabel.Text" xml:space="preserve"><value>Set end</value></data>
-  <data name="SettingsShortcutSetEndDescription.Text" xml:space="preserve"><value>Move the clip end to the current position</value></data>
-  <data name="SettingsShortcutSetEndButton.AutomationProperties.Name" xml:space="preserve"><value>Change the set end shortcut</value></data>
-  <data name="SettingsShortcutSetEndButton.AutomationProperties.HelpText" xml:space="preserve"><value>Press the button, then enter a new key combination.</value></data>
-  <data name="SettingsShortcutRecorderHint.Text" xml:space="preserve"><value>Press a shortcut button, then enter a new combination. Esc cancels recording.</value></data>
-  <data name="SettingsSaveButton.AutomationProperties.Name" xml:space="preserve"><value>Save settings</value></data>
-  <data name="SettingsSaveButtonText.Text" xml:space="preserve"><value>Save</value></data>
-  <data name="SettingsFolderPickerError" xml:space="preserve"><value>Couldn't open the folder picker.</value></data>
-  <data name="SettingsCustomFolderRequired" xml:space="preserve"><value>Choose an existing folder.</value></data>
-  <data name="SettingsNoCustomFolder" xml:space="preserve"><value>No folder selected yet</value></data>
-  <data name="SettingsSavedMessage" xml:space="preserve"><value>Settings saved.</value></data>
-  <data name="SettingsSaveError" xml:space="preserve"><value>Couldn't save settings.</value></data>
-  <data name="SettingsLogFolderOpenError" xml:space="preserve"><value>Couldn't open the log folder.</value></data>
-  <data name="SettingsShortcutRecordingButton" xml:space="preserve"><value>Press shortcut…</value></data>
-  <data name="SettingsShortcutRecordingPrompt" xml:space="preserve"><value>Waiting for a shortcut. Press a primary key; Esc cancels recording.</value></data>
-  <data name="SettingsShortcutDefaultsRestored" xml:space="preserve"><value>Default shortcuts restored.</value></data>
-  <data name="SettingsShortcutApplyError" xml:space="preserve"><value>The shortcuts were saved but could not be applied now.</value></data>
-  <data name="SettingsShortcutMissingError" xml:space="preserve"><value>Assign a shortcut to every command.</value></data>
-  <data name="SettingsShortcutUnsupportedKeyError" xml:space="preserve"><value>This key is not supported.</value></data>
-  <data name="SettingsShortcutUnassignableKeyError" xml:space="preserve"><value>This key cannot be assigned to a trim command.</value></data>
-  <data name="SettingsShortcutUnsupportedModifiersError" xml:space="preserve"><value>This combination contains unsupported modifiers.</value></data>
-  <data name="SettingsShortcutReservedModifierError" xml:space="preserve"><value>Shortcuts with the Windows key are reserved by the system.</value></data>
-  <data name="SettingsShortcutReservedGestureError" xml:space="preserve"><value>This shortcut is reserved by the system.</value></data>
-  <data name="SettingsShortcutDuplicateError" xml:space="preserve"><value>Assign a unique shortcut to each command.</value></data>
-  <data name="OutputFolderErrorTitle" xml:space="preserve"><value>Output folder is unavailable</value></data>
-  <data name="OutputFolderErrorDescription" xml:space="preserve"><value>Open Settings, choose an existing folder, and try again.</value></data>
-  <data name="AboutBackButton.AutomationProperties.Name" xml:space="preserve"><value>Return to video</value></data>
-  <data name="AboutBackButton.ToolTipService.ToolTip" xml:space="preserve"><value>Back</value></data>
-  <data name="AboutBackButtonText.Text" xml:space="preserve"><value>Back</value></data>
-  <data name="AboutLogo.AutomationProperties.Name" xml:space="preserve"><value>Clipora logo</value></data>
-  <data name="AboutTitle.Text" xml:space="preserve"><value>Clipora</value></data>
-  <data name="AboutSubtitle.Text" xml:space="preserve"><value>Trim. Compress. Done.</value></data>
-  <data name="AboutVersionLabel.Text" xml:space="preserve"><value>Version</value></data>
-  <data name="AboutBuildLabel.Text" xml:space="preserve"><value>Build</value></data>
-  <data name="AboutDeveloperLabel.Text" xml:space="preserve"><value>Developer</value></data>
-  <data name="AboutDeveloperValueFormat" xml:space="preserve"><value>by {0}</value></data>
-  <data name="AboutFFmpegLabel.Text" xml:space="preserve"><value>Bundled FFmpeg</value></data>
-  <data name="AboutFFmpegLoading" xml:space="preserve"><value>Checking version…</value></data>
-  <data name="AboutFFmpegUnavailable" xml:space="preserve"><value>Version unavailable</value></data>
-  <data name="AboutLicensesHeading.Text" xml:space="preserve"><value>Licenses</value></data>
-  <data name="AboutLicensesText.Text" xml:space="preserve"><value>Clipora is distributed under the MIT License. The bundled FFmpeg build is a separate component distributed under GNU GPL version 3 or later.</value></data>
-  <data name="AboutGitHubButton.AutomationProperties.Name" xml:space="preserve"><value>Open the Clipora repository on GitHub</value></data>
-  <data name="AboutGitHubButton.ToolTipService.ToolTip" xml:space="preserve"><value>Project GitHub</value></data>
-  <data name="AboutGitHubButtonText.Text" xml:space="preserve"><value>GitHub</value></data>
-  <data name="AboutFFmpegWebsiteButton.AutomationProperties.Name" xml:space="preserve"><value>Open the FFmpeg website</value></data>
-  <data name="AboutFFmpegWebsiteButton.ToolTipService.ToolTip" xml:space="preserve"><value>Official FFmpeg website</value></data>
-  <data name="AboutFFmpegWebsiteButtonText.Text" xml:space="preserve"><value>FFmpeg</value></data>
-  <data name="SettingsExplorerHeading.Text" xml:space="preserve"><value>File Explorer</value></data>
-  <data name="SettingsExplorerDescription.Text" xml:space="preserve"><value>Add Clipora actions to the Windows 11 file context menu.</value></data>
-  <data name="SettingsExplorerCheckBox.AutomationProperties.Name" xml:space="preserve"><value>Enable File Explorer integration</value></data>
-  <data name="SettingsExplorerCheckBoxText.Text" xml:space="preserve"><value>Show “Open in Clipora” and “Compress with Clipora” for supported videos</value></data>
-  <data name="SettingsPortableExplorerNotice.Text" xml:space="preserve"><value>Explorer integration is unavailable in Portable mode so the app leaves no registry entries behind.</value></data>
-  <data name="SettingsSavedLanguageRestartMessage" xml:space="preserve"><value>Settings saved. The new interface language will be applied after Clipora restarts.</value></data>
-  <data name="RevealOutputButton.AutomationProperties.Name" xml:space="preserve"><value>Show the result in File Explorer</value></data>
-  <data name="RevealOutputButtonText.Text" xml:space="preserve"><value>Show in folder</value></data>
-  <data name="SettingsRecoveredFromInvalidFileFormat" xml:space="preserve"><value>The settings file was unreadable, so the values were reset to defaults. The previous file was kept at: {0}</value></data>
-  <data name="TrimOnlyHintShiftedFormat" xml:space="preserve"><value>Without re-encoding · starts {0:0.0} s earlier</value></data>
-  <data name="OperationCompressionSuccessCustomFolderDescription" xml:space="preserve"><value>A new copy was saved to the selected folder.</value></data>
-  <data name="CompressionUselessTitle" xml:space="preserve"><value>This video could not be made smaller</value></data>
-  <data name="CompressionUselessDescriptionFormat" xml:space="preserve"><value>The new copy was no smaller than the source: {0} versus {1}. It was not saved, and the original file is unchanged.</value></data>
-  <data name="CloseWhileProcessingTitle" xml:space="preserve"><value>Stop processing?</value></data>
-  <data name="CloseWhileProcessingDescription" xml:space="preserve"><value>The video is still being processed. If you close Clipora now, the unfinished copy will be deleted. The original file will not change.</value></data>
-  <data name="CloseWhileProcessingStop" xml:space="preserve"><value>Stop and close</value></data>
-  <data name="CloseWhileProcessingContinue" xml:space="preserve"><value>Keep processing</value></data>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="OpenFile" xml:space="preserve"><value>Open file</value></data>
+  <data name="OpenFileTip" xml:space="preserve"><value>Open file (Ctrl+O)</value></data>
+  <data name="OpenAnotherFile" xml:space="preserve"><value>Open another file</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="DetailsTip" xml:space="preserve"><value>File details</value></data>
+  <data name="Megabytes" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="Gigabytes" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="FileTitle" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="TechLine" xml:space="preserve"><value>{0} × {1}, {2:0.##} fps, {3}</value></data>
+  <data name="DetailVideo" xml:space="preserve"><value>Video</value></data>
+  <data name="DetailAudio" xml:space="preserve"><value>Audio</value></data>
+  <data name="DetailKeyframes" xml:space="preserve"><value>Keyframes</value></data>
+  <data name="DetailContainer" xml:space="preserve"><value>Container</value></data>
+  <data name="DetailVideoValue" xml:space="preserve"><value>{0}, {1:0.#} Mbps</value></data>
+  <data name="DetailAudioValue" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="DetailNone" xml:space="preserve"><value>none</value></data>
+  <data name="DetailKeyframesEvery" xml:space="preserve"><value>every {0:0.#} s</value></data>
+  <data name="DetailKeyframesReading" xml:space="preserve"><value>reading</value></data>
+  <data name="TracksOne" xml:space="preserve"><value>{0} track</value></data>
+  <data name="TracksFew" xml:space="preserve"><value>{0} tracks</value></data>
+  <data name="TracksMany" xml:space="preserve"><value>{0} tracks</value></data>
+  <data name="FilesOne" xml:space="preserve"><value>{0} file</value></data>
+  <data name="FilesFew" xml:space="preserve"><value>{0} files</value></data>
+  <data name="FilesMany" xml:space="preserve"><value>{0} files</value></data>
+  <data name="DropTitle" xml:space="preserve"><value>Drop a video here</value></data>
+  <data name="DropHint" xml:space="preserve"><value>MP4, MKV, MOV, WebM or AVI. Several at once is fine.</value></data>
+  <data name="DropRelease" xml:space="preserve"><value>{0}. Release to open</value></data>
+  <data name="DropUnsupported" xml:space="preserve"><value>This file cannot be opened</value></data>
+  <data name="OpeningTitle" xml:space="preserve"><value>Opening {0}</value></data>
+  <data name="OpenErrorTitle" xml:space="preserve"><value>Could not open {0}</value></data>
+  <data name="OpenErrorInterrupted" xml:space="preserve"><value>The recording was cut short, so the file has no list of frames. Try repairing it in the program you recorded with.</value></data>
+  <data name="OpenErrorNoVideo" xml:space="preserve"><value>The file has no video, only audio or other data. Choose a file with a picture.</value></data>
+  <data name="OpenErrorUnsupported" xml:space="preserve"><value>Clipora opens MP4, MKV, MOV, WebM and AVI. Choose a file in one of these formats.</value></data>
+  <data name="OpenErrorMissing" xml:space="preserve"><value>The file was moved, renamed or deleted. Find it and open it again.</value></data>
+  <data name="OpenErrorAccess" xml:space="preserve"><value>The file is in use by another program or you do not have access to it. Close that program and try again.</value></data>
+  <data name="OpenErrorUnknown" xml:space="preserve"><value>The file is damaged or was written in an unusual way. Check whether a video player can open it.</value></data>
+  <data name="Video" xml:space="preserve"><value>Video</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Timeline</value></data>
+  <data name="Play" xml:space="preserve"><value>Play</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="TipWithKey" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="FrameBack" xml:space="preserve"><value>Previous frame</value></data>
+  <data name="FrameForward" xml:space="preserve"><value>Next frame</value></data>
+  <data name="Mute" xml:space="preserve"><value>Mute</value></data>
+  <data name="Unmute" xml:space="preserve"><value>Unmute</value></data>
+  <data name="SetStart" xml:space="preserve"><value>Start fragment here</value></data>
+  <data name="SetEnd" xml:space="preserve"><value>End fragment here</value></data>
+  <data name="ResetRange" xml:space="preserve"><value>Reset edges</value></data>
+  <data name="ResetRangeTip" xml:space="preserve"><value>Reset edges to the whole file</value></data>
+  <data name="Snapping" xml:space="preserve"><value>Snapping</value></data>
+  <data name="SnappingTip" xml:space="preserve"><value>Snapping (hold Alt to disable)</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="WholeFile" xml:space="preserve"><value>Whole file</value></data>
+  <data name="PlayheadPosition" xml:space="preserve"><value>Playback position</value></data>
+  <data name="HintDefault" xml:space="preserve"><value>Ctrl + wheel to zoom, Shift + wheel to scroll</value></data>
+  <data name="HintLoading" xml:space="preserve"><value>Loading frames, you can trim already</value></data>
+  <data name="HintBadTime" xml:space="preserve"><value>Enter a time like 2:31.20</value></data>
+  <data name="HintStartAfterEnd" xml:space="preserve"><value>The start must be before the end</value></data>
+  <data name="HintTooShort" xml:space="preserve"><value>The shortest fragment is 0.1 s</value></data>
+  <data name="HintFileEnd" xml:space="preserve"><value>End of file: {0}</value></data>
+  <data name="HintBusy" xml:space="preserve"><value>Wait for saving to finish or cancel it first</value></data>
+  <data name="MinimapTip" xml:space="preserve"><value>The whole file. Drag the frame to scroll</value></data>
+  <data name="FieldStart" xml:space="preserve"><value>Start</value></data>
+  <data name="FieldLength" xml:space="preserve"><value>Length</value></data>
+  <data name="FieldEnd" xml:space="preserve"><value>End</value></data>
+  <data name="TipLength" xml:space="preserve"><value>Length {0}</value></data>
+  <data name="SnapPlayhead" xml:space="preserve"><value>At the playhead</value></data>
+  <data name="SnapKeyframe" xml:space="preserve"><value>At a keyframe</value></data>
+  <data name="SnapFileStart" xml:space="preserve"><value>Start of file</value></data>
+  <data name="SnapFileEnd" xml:space="preserve"><value>End of file</value></data>
+  <data name="StartHandleName" xml:space="preserve"><value>Fragment start, {0}</value></data>
+  <data name="EndHandleName" xml:space="preserve"><value>Fragment end, {0}</value></data>
+  <data name="FirstFrame" xml:space="preserve"><value>First frame of the fragment</value></data>
+  <data name="LastFrame" xml:space="preserve"><value>Last frame of the fragment</value></data>
+  <data name="SavePanel" xml:space="preserve"><value>Saving</value></data>
+  <data name="Quality" xml:space="preserve"><value>Quality</value></data>
+  <data name="QualityOriginal" xml:space="preserve"><value>Like the original</value></data>
+  <data name="QualityBalanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="QualitySmaller" xml:space="preserve"><value>Smaller file</value></data>
+  <data name="EstimateNow" xml:space="preserve"><value>in the new file,
+{0} now</value></data>
+  <data name="EstimatePending" xml:space="preserve"><value>estimating,
+{0} now</value></data>
+  <data name="EstimateUnknown" xml:space="preserve"><value>known after saving,
+{0} now</value></data>
+  <data name="Lossless" xml:space="preserve"><value>Without re-encoding</value></data>
+  <data name="LosslessOff" xml:space="preserve"><value>Faster and with no quality loss, but the start moves to a keyframe.</value></data>
+  <data name="LosslessShift" xml:space="preserve"><value>The start moves {0:0.00} s earlier, to the keyframe at {1}.</value></data>
+  <data name="LosslessExact" xml:space="preserve"><value>The start is on a keyframe, so nothing moves.</value></data>
+  <data name="LosslessSearching" xml:space="preserve"><value>Looking for the nearest keyframe.</value></data>
+  <data name="AudioTracks" xml:space="preserve"><value>Audio tracks</value></data>
+  <data name="TrackNumber" xml:space="preserve"><value>Track {0}</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="SaveAll" xml:space="preserve"><value>Save all</value></data>
+  <data name="SaveOne" xml:space="preserve"><value>Save only this one</value></data>
+  <data name="BusyFragment" xml:space="preserve"><value>Saving the fragment</value></data>
+  <data name="BusyFile" xml:space="preserve"><value>Saving the file</value></data>
+  <data name="BusyQueue" xml:space="preserve"><value>Saving file {0} of {1}</value></data>
+  <data name="BusyClosing" xml:space="preserve"><value>Closing after this is saved</value></data>
+  <data name="Percent" xml:space="preserve"><value>{0}%</value></data>
+  <data name="LeftSeconds" xml:space="preserve"><value>{0} s left</value></data>
+  <data name="LeftMinutes" xml:space="preserve"><value>{0} min {1} s left</value></data>
+  <data name="LeftHours" xml:space="preserve"><value>{0} h {1} min left</value></data>
+  <data name="LeftUnknown" xml:space="preserve"><value>Getting ready</value></data>
+  <data name="QueueNote" xml:space="preserve"><value>Finished files stay in the folder even if you cancel.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ProgressName" xml:space="preserve"><value>Saving progress</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="SavedChange" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="SavedPlace" xml:space="preserve"><value>Folder “{0}”, length {1}</value></data>
+  <data name="SavedOriginal" xml:space="preserve"><value>Saved without compression</value></data>
+  <data name="SavedOriginalReason" xml:space="preserve"><value>This video is already compressed: a new copy would take {0}. The fragment was kept at its original size and quality.</value></data>
+  <data name="AllSaved" xml:space="preserve"><value>All files are saved</value></data>
+  <data name="AllSavedPlace" xml:space="preserve"><value>It was {0}. Folder “{1}”</value></data>
+  <data name="ShowInFolder" xml:space="preserve"><value>Show in folder</value></data>
+  <data name="CopyFile" xml:space="preserve"><value>Copy file</value></data>
+  <data name="CopyFiles" xml:space="preserve"><value>Copy files</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="BackToSetup" xml:space="preserve"><value>Back to setup</value></data>
+  <data name="ErrorNoSpaceTitle" xml:space="preserve"><value>Not enough space</value></data>
+  <data name="ErrorNoSpaceReason" xml:space="preserve"><value>The file needs {0}, but drive {1} has {2} free.</value></data>
+  <data name="ErrorNoSpaceReasonShort" xml:space="preserve"><value>The drive ran out of space.</value></data>
+  <data name="ErrorNoSpaceAction" xml:space="preserve"><value>Choose a folder on another drive, or free some space and try again. Your edges and quality are kept.</value></data>
+  <data name="ErrorAccessTitle" xml:space="preserve"><value>No access to the folder</value></data>
+  <data name="ErrorAccessReason" xml:space="preserve"><value>Windows does not allow writing to the folder “{0}”.</value></data>
+  <data name="ErrorFolderTitle" xml:space="preserve"><value>Folder not found</value></data>
+  <data name="ErrorFolderReason" xml:space="preserve"><value>The folder “{0}” no longer exists or the drive is disconnected.</value></data>
+  <data name="ErrorFolderAction" xml:space="preserve"><value>Choose another folder and try again. Your edges and quality are kept.</value></data>
+  <data name="ErrorSourceTitle" xml:space="preserve"><value>The source file is gone</value></data>
+  <data name="ErrorSourceReason" xml:space="preserve"><value>The file “{0}” was moved, renamed or deleted.</value></data>
+  <data name="ErrorSourceAction" xml:space="preserve"><value>Put it back and try again. Your edges and quality are kept.</value></data>
+  <data name="ErrorEncoderTitle" xml:space="preserve"><value>Could not compress the video</value></data>
+  <data name="ErrorEncoderReason" xml:space="preserve"><value>No encoder could be started on this computer.</value></data>
+  <data name="ErrorEncoderAction" xml:space="preserve"><value>Update the graphics driver and try again, or turn on “Without re-encoding”.</value></data>
+  <data name="ErrorUnknownTitle" xml:space="preserve"><value>Could not save</value></data>
+  <data name="ErrorUnknownReason" xml:space="preserve"><value>Processing stopped with an error. The unfinished file was deleted and the original is unchanged.</value></data>
+  <data name="ErrorUnknownAction" xml:space="preserve"><value>Try saving again. If that does not help, turn on “Without re-encoding”. Details are in the log, which you can open from settings.</value></data>
+  <data name="ErrorQueueReason" xml:space="preserve"><value>Saved {0} of {1}. Failed: “{2}”.</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Choose folder</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="NoPreviewTitle" xml:space="preserve"><value>No picture, but you can still trim</value></data>
+  <data name="NoPreviewWithSound" xml:space="preserve"><value>Windows has no {0} codec, so the preview does not work. Use the sound: you can hear it and see it on the timeline. Saving is not affected.</value></data>
+  <data name="NoPreviewSilent" xml:space="preserve"><value>Windows cannot play {0}, so the preview does not work. Use the sound on the timeline. Saving is not affected.</value></data>
+  <data name="InstallCodec" xml:space="preserve"><value>Install the {0} codec</value></data>
+  <data name="Queue" xml:space="preserve"><value>File queue</value></data>
+  <data name="TabRange" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="TabWhole" xml:space="preserve"><value>Whole file, {0}</value></data>
+  <data name="TabSaving" xml:space="preserve"><value>Saving, {0}%</value></data>
+  <data name="TabSaved" xml:space="preserve"><value>Saved, {0}</value></data>
+  <data name="TabFailed" xml:space="preserve"><value>Not saved</value></data>
+  <data name="TabRemove" xml:space="preserve"><value>Remove {0} from the queue</value></data>
+  <data name="CloseTitle" xml:space="preserve"><value>Still saving</value></data>
+  <data name="CloseText" xml:space="preserve"><value>{0}% done. If you close now, the unfinished file will be deleted.</value></data>
+  <data name="CloseStay" xml:space="preserve"><value>Keep open</value></data>
+  <data name="CloseAbort" xml:space="preserve"><value>Stop and close</value></data>
+  <data name="CloseAfter" xml:space="preserve"><value>Close when saved</value></data>
+  <data name="SettingsClose" xml:space="preserve"><value>Close settings</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="OutputFolder" xml:space="preserve"><value>Output folder</value></data>
+  <data name="OutputNear" xml:space="preserve"><value>Next to the original file</value></data>
+  <data name="OutputFixed" xml:space="preserve"><value>Always the same: {0}</value></data>
+  <data name="OutputFixedEmpty" xml:space="preserve"><value>Always the same folder</value></data>
+  <data name="Change" xml:space="preserve"><value>Change</value></data>
+  <data name="ExplorerMenu" xml:space="preserve"><value>Explorer menu</value></data>
+  <data name="ExplorerMenuText" xml:space="preserve"><value>Show “Trim in Clipora” for video files</value></data>
+  <data name="ExplorerMenuPortable" xml:space="preserve"><value>Not available in the portable version: it does not change the Windows registry.</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="ShortcutsReset" xml:space="preserve"><value>Restore defaults</value></data>
+  <data name="ShortcutPlayPause" xml:space="preserve"><value>Play and pause</value></data>
+  <data name="ShortcutPlayBackward" xml:space="preserve"><value>Backward, repeat for speed</value></data>
+  <data name="ShortcutStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="ShortcutPlayForward" xml:space="preserve"><value>Forward, repeat for speed</value></data>
+  <data name="ShortcutPress" xml:space="preserve"><value>Press a key…</value></data>
+  <data name="ShortcutHint" xml:space="preserve"><value>Click a key on the right to replace it</value></data>
+  <data name="ShortcutTaken" xml:space="preserve"><value>{0} is already used for “{1}”</value></data>
+  <data name="ShortcutUnsupported" xml:space="preserve"><value>Use letters, digits, Space or F1–F12</value></data>
+  <data name="KeySpace" xml:space="preserve"><value>Space</value></data>
+  <data name="FixedFrame" xml:space="preserve"><value>One frame</value></data>
+  <data name="FixedSecond" xml:space="preserve"><value>One second</value></data>
+  <data name="FixedUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="FixedZoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="SettingsRecovered" xml:space="preserve"><value>The settings file was damaged, so settings were reset. The old file was kept: {0}</value></data>
+  <data name="SettingsError" xml:space="preserve"><value>Could not save settings.</value></data>
+  <data name="ExplorerError" xml:space="preserve"><value>Could not change the Explorer menu.</value></data>
+  <data name="VersionLine" xml:space="preserve"><value>Clipora {0}, build {1}</value></data>
+  <data name="OpenLog" xml:space="preserve"><value>Activity log</value></data>
+  <data name="SuffixFragment" xml:space="preserve"><value>_fragment</value></data>
+  <data name="SuffixWhole" xml:space="preserve"><value>_compressed</value></data>
+  <data name="SuffixCopy" xml:space="preserve"><value>_copy</value></data>
 </root>
-
-

@@ -1,29 +1,37 @@
 using Clipora.Core;
+using Clipora.Core.Models;
 
 namespace Clipora.FFmpeg.Tests;
 
 public sealed class CompressionProfileTests
 {
     [Fact]
-    public void Profile_HasOneFixedQualityConfigurationForAutomaticFallbacks()
+    public void EveryPreferredEncoder_GetsWorseQualityWithEachStep()
     {
-        Assert.Equal("av1_nvenc", CompressionProfile.NvidiaAv1Encoder);
-        Assert.Equal("av1_qsv", CompressionProfile.IntelAv1Encoder);
-        Assert.Equal("av1_amf", CompressionProfile.AmdAv1Encoder);
-        Assert.Equal("hevc_nvenc", CompressionProfile.NvidiaHevcEncoder);
-        Assert.Equal("hevc_qsv", CompressionProfile.IntelHevcEncoder);
-        Assert.Equal("hevc_amf", CompressionProfile.AmdHevcEncoder);
-        Assert.Equal("libsvtav1", CompressionProfile.SoftwareAv1FallbackEncoder);
-        Assert.Equal("p3", CompressionProfile.NvidiaAv1Preset);
-        Assert.Equal("medium", CompressionProfile.IntelAv1Preset);
-        Assert.Equal("balanced", CompressionProfile.AmdAv1QualityPreset);
-        Assert.Equal("p5", CompressionProfile.NvidiaHevcPreset);
-        Assert.Equal("hq", CompressionProfile.NvidiaHevcTune);
-        Assert.Equal("medium", CompressionProfile.IntelHevcPreset);
-        Assert.Equal("quality", CompressionProfile.AmdHevcQualityPreset);
-        Assert.Equal("10", CompressionProfile.SoftwareAv1FallbackPreset);
-        Assert.Equal(35, CompressionProfile.Av1Quality);
-        Assert.Equal(30, CompressionProfile.HevcQuality);
-        Assert.Equal(40, CompressionProfile.SoftwareAv1FallbackCrf);
+        foreach (string encoderName in EncoderDetector.PreferredEncoderNames)
+        {
+            int original = CompressionProfile.GetQuality(encoderName, QualityLevel.Original);
+            int balanced = CompressionProfile.GetQuality(encoderName, QualityLevel.Balanced);
+            int smaller = CompressionProfile.GetQuality(encoderName, QualityLevel.Smaller);
+
+            Assert.True(original < balanced && balanced < smaller, encoderName);
+        }
+    }
+
+    // Значения подобраны по VMAF. Их изменение меняет обещанное качество, поэтому оно должно быть осознанным.
+    [Theory]
+    [InlineData("hevc_nvenc", 21, 26, 32)]
+    [InlineData("libsvtav1", 24, 31, 40)]
+    public void MeasuredEncoders_KeepMeasuredValues(string encoderName, int original, int balanced, int smaller)
+    {
+        Assert.Equal(original, CompressionProfile.GetQuality(encoderName, QualityLevel.Original));
+        Assert.Equal(balanced, CompressionProfile.GetQuality(encoderName, QualityLevel.Balanced));
+        Assert.Equal(smaller, CompressionProfile.GetQuality(encoderName, QualityLevel.Smaller));
+    }
+
+    [Fact]
+    public void UnknownEncoder_IsRejected()
+    {
+        Assert.Throws<NotSupportedException>(() => CompressionProfile.GetQuality("libx264", QualityLevel.Balanced));
     }
 }

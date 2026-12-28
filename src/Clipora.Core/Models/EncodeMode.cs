@@ -4,5 +4,10 @@ public enum EncodeMode
 {
     TrimOnly,
     Compress,
-    TrimAndCompress
+    TrimAndCompress,
+
+    /// <summary>
+    /// The whole file without re-encoding.
+    /// </summary>
+    Copy,
 }

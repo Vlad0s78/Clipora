@@ -10,5 +10,6 @@ Reviewed for Clipora 0.1.0 build 1 on 2026-08-09.
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | NuGet package metadata |
 | Microsoft.Extensions.DependencyInjection | 10.0.5 | MIT | NuGet package metadata |
 | Serilog / sinks | 4.4.0 / 7.0.0 | Apache-2.0 | NuGet package metadata |
+| Fira Sans Condensed (added after 0.2.0) | Regular, Medium, SemiBold | OFL-1.1 | `Assets/Fonts/OFL.txt` in the publish payload |
 
 FFmpeg is invoked as a separate process. The distributed build has `--disable-libx264`, `--disable-libx265` and no `--enable-gpl`. Exact binary, license, source and build-script hashes are in `ffmpeg/PROVENANCE.json`. Setup and Portable contain this inventory, notices, the LGPL text and provenance.

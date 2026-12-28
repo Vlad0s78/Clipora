@@ -8,60 +8,42 @@ public sealed class TimelineHitTestTests
     private const double EndX = 500d;
 
     [Theory]
-    [InlineData(StartX)]
-    [InlineData(EndX)]
-    [InlineData(StartX - 10d)]
-    [InlineData(EndX + 10d)]
-    [InlineData(300d)]
-    public void Ruler_AlwaysBelongsToPlayhead(double pointerX)
+    [InlineData(StartX - 19d, TimelineTarget.Start)]
+    [InlineData(StartX - 6d, TimelineTarget.Start)]
+    [InlineData(StartX + 3d, TimelineTarget.Start)]
+    [InlineData(EndX - 3d, TimelineTarget.End)]
+    [InlineData(EndX + 6d, TimelineTarget.End)]
+    [InlineData(EndX + 19d, TimelineTarget.End)]
+    [InlineData(StartX - 21d, TimelineTarget.Playhead)]
+    [InlineData(StartX + 5d, TimelineTarget.Playhead)]
+    [InlineData(300d, TimelineTarget.Playhead)]
+    [InlineData(EndX + 21d, TimelineTarget.Playhead)]
+    public void Strip_FollowsHandleZones(double pointerX, TimelineTarget expected)
     {
-        Assert.Equal(
-            TimelineTarget.Playhead,
-            TimelineHitTest.Resolve(pointerX, isOverRuler: true, StartX, EndX, playheadX: 300d));
+        Assert.Equal(expected, TimelineHitTest.ResolveStrip(pointerX, StartX, EndX));
     }
 
-    [Theory]
-    [InlineData(StartX, StartX)]
-    [InlineData(StartX + 6d, StartX)]
-    [InlineData(EndX, EndX)]
-    [InlineData(EndX - 6d, EndX)]
-    public void PlayheadStandingOnEdge_CanBeGrabbedFromInside(double pointerX, double playheadX)
-    {
-        Assert.Equal(
-            TimelineTarget.Playhead,
-            TimelineHitTest.Resolve(pointerX, isOverRuler: false, StartX, EndX, playheadX));
-    }
-
-    [Theory]
-    [InlineData(StartX - 1d, TimelineTarget.Start)]
-    [InlineData(StartX - 24d, TimelineTarget.Start)]
-    [InlineData(EndX + 1d, TimelineTarget.End)]
-    [InlineData(EndX + 24d, TimelineTarget.End)]
-    public void HandlesOutsideSelection_WinOverPlayheadOnTheSameEdge(double pointerX, TimelineTarget expected)
-    {
-        double playheadX = expected is TimelineTarget.Start ? StartX : EndX;
-
-        Assert.Equal(
-            expected,
-            TimelineHitTest.Resolve(pointerX, isOverRuler: false, StartX, EndX, playheadX));
-    }
-
-    [Theory]
-    [InlineData(StartX + 4d, TimelineTarget.Start)]
-    [InlineData(EndX - 4d, TimelineTarget.End)]
-    [InlineData(StartX + 20d, TimelineTarget.Playhead)]
-    [InlineData(StartX - 40d, TimelineTarget.Playhead)]
-    public void WithoutPlayheadNearby_EdgesKeepSmallInnerZone(double pointerX, TimelineTarget expected)
-    {
-        Assert.Equal(
-            expected,
-            TimelineHitTest.Resolve(pointerX, isOverRuler: false, StartX, EndX, playheadX: 300d));
-    }
-
+    // Фрагмент 40 с в файле на 2 ч 15 мин занимает на общем плане около 5 пикселей.
     [Fact]
-    public void NarrowSelection_KeepsBothHandlesReachable()
+    public void TinyFragment_KeepsBothHandlesReachable()
     {
-        Assert.Equal(TimelineTarget.Start, TimelineHitTest.Resolve(95d, false, 100d, 102d, playheadX: 400d));
-        Assert.Equal(TimelineTarget.End, TimelineHitTest.Resolve(107d, false, 100d, 102d, playheadX: 400d));
+        Assert.Equal(TimelineTarget.Start, TimelineHitTest.ResolveStrip(100d - 6d, 100d, 105d));
+        Assert.Equal(TimelineTarget.Start, TimelineHitTest.ResolveStrip(102d, 100d, 105d));
+        Assert.Equal(TimelineTarget.End, TimelineHitTest.ResolveStrip(103d, 100d, 105d));
+        Assert.Equal(TimelineTarget.End, TimelineHitTest.ResolveStrip(105d + 6d, 100d, 105d));
+    }
+
+    [Theory]
+    [InlineData(-11d, -11d)]
+    [InlineData(-6d, -6d)]
+    [InlineData(0d, 0d)]
+    [InlineData(6d, 6d)]
+    [InlineData(11d, 11d)]
+    [InlineData(14d, 14d)]
+    [InlineData(15d, 0d)]
+    [InlineData(-200d, 0d)]
+    public void PlayheadOffset_IsKeptOnlyNearTheFlag(double distance, double expected)
+    {
+        Assert.Equal(expected, TimelineHitTest.GetPlayheadOffset(StartX + distance, StartX));
     }
 }

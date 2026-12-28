@@ -1,24 +1,21 @@
+using Clipora.Core;
+using Windows.Storage;
 using Windows.Storage.Pickers;
 
 namespace Clipora.App.Services;
 
 public sealed class VideoFilePicker : IVideoFilePicker
 {
-    public async Task<string?> PickAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<string>> PickAsync()
     {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        FileOpenPicker picker = new();
-        picker.FileTypeFilter.Add(".mp4");
-        picker.FileTypeFilter.Add(".mkv");
-        picker.FileTypeFilter.Add(".mov");
-        picker.FileTypeFilter.Add(".avi");
-        picker.FileTypeFilter.Add(".webm");
+        FileOpenPicker picker = new() { SuggestedStartLocation = PickerLocationId.VideosLibrary };
+        foreach (string extension in VideoFileSupport.Extensions)
+        {
+            picker.FileTypeFilter.Add(extension);
+        }
 
         WinRT.Interop.InitializeWithWindow.Initialize(picker, App.WindowHandle);
-
-        Windows.Storage.StorageFile? file = await picker.PickSingleFileAsync();
-        cancellationToken.ThrowIfCancellationRequested();
-        return file?.Path;
+        IReadOnlyList<StorageFile> files = await picker.PickMultipleFilesAsync();
+        return files.Select(static file => file.Path).ToArray();
     }
 }

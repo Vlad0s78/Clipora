@@ -31,14 +31,46 @@ public sealed class OutputPolicyTests
     }
 
     [Theory]
-    [InlineData("hevc_nvenc", true)]
-    [InlineData("av1_nvenc", true)]
-    [InlineData("hevc_qsv", false)]
-    [InlineData("hevc_amf", false)]
-    [InlineData("libsvtav1", false)]
-    public void HardwareDecoding_IsLimitedToVerifiedEncoders(string encoderName, bool expected)
+    [InlineData(".mov", ".mp4", "aac", true)]
+    [InlineData(".mov", ".mp4", "pcm_s24le", false)]
+    [InlineData(".mov", ".mov", "pcm_s24le", true)]
+    [InlineData(".avi", ".mp4", "mp3", false)]
+    [InlineData(".webm", ".mkv", "opus", true)]
+    public void CanCopyAudio_DependsOnContainersAndCodec(string input, string output, string codec, bool expected)
     {
-        Assert.Equal(expected, HardwareDecodingPolicy.IsSupported(encoderName));
+        Assert.Equal(expected, OutputStreamPolicy.CanCopyAudio([codec], input, output));
+    }
+
+    [Theory]
+    [InlineData("hevc_nvenc", "h264", true)]
+    [InlineData("hevc_nvenc", "hevc", true)]
+    [InlineData("hevc_nvenc", "av1", false)]
+    [InlineData("av1_nvenc", "h264", true)]
+    [InlineData("av1_nvenc", "av1", true)]
+    [InlineData("av1_nvenc", "av1", false, "yuv444p")]
+    [InlineData("hevc_qsv", "h264", false)]
+    [InlineData("hevc_amf", "h264", false)]
+    [InlineData("libsvtav1", "h264", false)]
+    public void HardwareDecoding_IsLimitedToVerifiedCombinations(
+        string encoderName,
+        string codec,
+        bool expected,
+        string pixelFormat = "yuv420p")
+    {
+        VideoStreamInfo stream = new(
+            0, codec, null, 1920, 1080, 60d, null, pixelFormat, null, null, null, null, false, true, false, null);
+        VideoFileInfo source = new(
+            @"C:\Видео\запись.mkv",
+            TimeSpan.FromSeconds(1),
+            1,
+            null,
+            [stream],
+            [],
+            [],
+            new Dictionary<string, string>(),
+            null);
+
+        Assert.Equal(expected, HardwareDecodingPolicy.IsSupported(encoderName, source));
     }
 
     [Theory]
@@ -76,26 +108,20 @@ public sealed class OutputPolicyTests
     {
         Assert.Equal(expected, PixelFormatPolicy.ResolveConversion(encoderName, source));
     }
+}
 
+public sealed class FileSizeTextTests
+{
     [Theory]
-    [InlineData(".mp4", false)]
-    [InlineData(".MOV", false)]
-    [InlineData(".mkv", true)]
-    [InlineData(".avi", true)]
-    [InlineData(".webm", true)]
-    public void StartsAtKeyframe_DependsOnEditListSupport(string extension, bool expected)
+    [InlineData(0L, "0,1", FileSizeUnit.Megabytes)]
+    [InlineData(4_299_161L, "4,1", FileSizeUnit.Megabytes)]
+    [InlineData(25_165_824L, "24", FileSizeUnit.Megabytes)]
+    [InlineData(314_572_800L, "300", FileSizeUnit.Megabytes)]
+    [InlineData(9_019_431_321L, "8,4", FileSizeUnit.Gigabytes)]
+    public void Create_RoundsLikeTheDesign(long bytes, string number, FileSizeUnit unit)
     {
-        Assert.Equal(expected, TrimAccuracyPolicy.StartsAtKeyframe(extension));
-    }
-
-    [Fact]
-    public void GetVisibleShift_IgnoresUnknownAndImperceptibleShift()
-    {
-        TimeSpan start = TimeSpan.FromSeconds(1.5d);
-
-        Assert.Equal(TimeSpan.FromSeconds(1.5d), TrimAccuracyPolicy.GetVisibleShift(start, TimeSpan.Zero));
-        Assert.Equal(TimeSpan.Zero, TrimAccuracyPolicy.GetVisibleShift(start, TimeSpan.FromSeconds(1.45d)));
-        Assert.Equal(TimeSpan.Zero, TrimAccuracyPolicy.GetVisibleShift(start, TimeSpan.FromSeconds(2d)));
-        Assert.Equal(TimeSpan.Zero, TrimAccuracyPolicy.GetVisibleShift(start, null));
+        Assert.Equal(
+            new FileSizeText(number, unit),
+            FileSizeText.Create(bytes, System.Globalization.CultureInfo.GetCultureInfo("ru-RU")));
     }
 }

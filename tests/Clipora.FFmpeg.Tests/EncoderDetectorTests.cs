@@ -60,7 +60,7 @@ public sealed class EncoderDetectorTests
             "-c:v", "av1_nvenc",
             "-preset", "p3",
             "-rc", "vbr",
-            "-cq", "35",
+            "-cq", "31",
             "-b_ref_mode", "middle");
     }
 
@@ -73,7 +73,7 @@ public sealed class EncoderDetectorTests
             startInfo.ArgumentList,
             "-c:v", "av1_qsv",
             "-preset", "medium",
-            "-global_quality", "35");
+            "-global_quality", "31");
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class EncoderDetectorTests
             "-c:v", "av1_amf",
             "-quality", "balanced",
             "-rc", "qvbr",
-            "-qvbr_quality_level", "35");
+            "-qvbr_quality_level", "31");
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public sealed class EncoderDetectorTests
             "-preset", "p5",
             "-tune", "hq",
             "-rc", "vbr",
-            "-cq", "30",
+            "-cq", "26",
             "-b:v", "0",
             "-multipass", "qres",
             "-spatial-aq", "1",
@@ -117,7 +117,7 @@ public sealed class EncoderDetectorTests
             startInfo.ArgumentList,
             "-c:v", "hevc_qsv",
             "-preset", "medium",
-            "-global_quality", "30");
+            "-global_quality", "26");
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class EncoderDetectorTests
             "-c:v", "hevc_amf",
             "-quality", "quality",
             "-rc", "qvbr",
-            "-qvbr_quality_level", "30");
+            "-qvbr_quality_level", "26");
     }
 
     [Fact]
@@ -141,8 +141,8 @@ public sealed class EncoderDetectorTests
         AssertContainsOrderedSubsequence(
             startInfo.ArgumentList,
             "-c:v", "libsvtav1",
-            "-preset", "10",
-            "-crf", "40");
+            "-preset", "8",
+            "-crf", "31");
     }
 
     [Fact]
@@ -159,6 +159,45 @@ public sealed class EncoderDetectorTests
         Assert.DoesNotContain(first, capability => capability.IsAvailable);
         Assert.DoesNotContain(second, capability => capability.IsAvailable);
         Assert.Equal(2, resolver.CallCount);
+    }
+
+    // Старая видеокарта без нужных возможностей всё равно быстрее процессора.
+    [Fact]
+    public async Task DetectAsync_OlderDeviceIsUsedWithBasicOptions()
+    {
+        List<(string Encoder, bool IsBasic)> probes = [];
+        EncoderDetector detector = new(
+            new CountingToolResolver("ffmpeg.exe"),
+            (_, encoder, isBasic, _) =>
+            {
+                probes.Add((encoder, isBasic));
+                bool isAvailable = encoder == "hevc_nvenc" && isBasic;
+                return Task.FromResult(new EncoderCapability(
+                    encoder,
+                    isAvailable,
+                    true,
+                    isAvailable ? null : "B frames as references are not supported"));
+            });
+
+        IReadOnlyList<EncoderCapability> capabilities = await detector.DetectAsync(CancellationToken.None);
+
+        Assert.Equal(
+            new EncoderCapability("hevc_nvenc", true, true, "B frames as references are not supported", true),
+            capabilities[^1]);
+        Assert.Equal(
+            [("av1_nvenc", false), ("av1_qsv", false), ("av1_amf", false), ("hevc_nvenc", false), ("hevc_nvenc", true)],
+            probes);
+    }
+
+    [Theory]
+    [InlineData("hevc_nvenc", "-c:v hevc_nvenc -preset p5 -rc vbr -cq 26 -b:v 0 -f null -")]
+    [InlineData("hevc_qsv", "-c:v hevc_qsv -preset medium -q:v 26 -f null -")]
+    [InlineData("hevc_amf", "-c:v hevc_amf -quality quality -rc cqp -qp_i 26 -qp_p 26 -f null -")]
+    public void CreateStartInfo_BasicOptionsAvoidOptionalFeatures(string encoderName, string expected)
+    {
+        ProcessStartInfo startInfo = EncoderDetector.CreateStartInfo("ffmpeg.exe", encoderName, usesBasicOptions: true);
+
+        Assert.EndsWith(expected, string.Join(' ', startInfo.ArgumentList), StringComparison.Ordinal);
     }
 
     private sealed class CountingToolResolver : IBundledToolResolver

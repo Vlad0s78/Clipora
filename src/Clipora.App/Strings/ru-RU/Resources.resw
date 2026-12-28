@@ -2,239 +2,196 @@
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
-  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="HomeDropTitle.Text" xml:space="preserve"><value>Перетащите видео сюда</value></data>
-  <data name="HomeDropSubtitle.Text" xml:space="preserve"><value>или выберите файл</value></data>
-  <data name="BrowseButtonText.Text" xml:space="preserve"><value>Выбрать файл</value></data>
-  <data name="AnalyzeLoadingTitle.Text" xml:space="preserve"><value>Анализируем видео</value></data>
-  <data name="AnalyzeLoadingDescription.Text" xml:space="preserve"><value>Читаем потоки и свойства медиафайла.</value></data>
-  <data name="ChooseAnotherButtonText.Text" xml:space="preserve"><value>Выбрать другое видео</value></data>
-  <data name="DurationLabel.Text" xml:space="preserve"><value>Длительность</value></data>
-  <data name="FileSizeLabel.Text" xml:space="preserve"><value>Размер файла</value></data>
-  <data name="BitrateLabel.Text" xml:space="preserve"><value>Битрейт</value></data>
-  <data name="VideoCodecLabel.Text" xml:space="preserve"><value>Видеокодек</value></data>
-  <data name="ResolutionLabel.Text" xml:space="preserve"><value>Разрешение</value></data>
-  <data name="FrameRateLabel.Text" xml:space="preserve"><value>Частота кадров</value></data>
-  <data name="AudioLabel.Text" xml:space="preserve"><value>Аудио</value></data>
-  <data name="ColorLabel.Text" xml:space="preserve"><value>Формат пикселей / диапазон</value></data>
-  <data name="TracksLabel.Text" xml:space="preserve"><value>Аудио / дорожки субтитров</value></data>
-  <data name="UnknownValue" xml:space="preserve"><value>Нет данных</value></data>
-  <data name="ResolutionValueFormat" xml:space="preserve"><value>{0} × {1}</value></data>
-  <data name="FrameRateValueFormat" xml:space="preserve"><value>{0:0.##} кадр/с</value></data>
-  <data name="TracksValueFormat" xml:space="preserve"><value>{0} / {1}</value></data>
-  <data name="CodecProfileValueFormat" xml:space="preserve"><value>{0} · {1}</value></data>
-  <data name="SampleRateValueFormat" xml:space="preserve"><value>{0:0.##} кГц</value></data>
-  <data name="AudioValueFormat" xml:space="preserve"><value>{0} · каналов: {1} · {2}</value></data>
-  <data name="ColorValueFormat" xml:space="preserve"><value>{0} · {1}</value></data>
-  <data name="HdrValue" xml:space="preserve"><value>HDR</value></data>
-  <data name="SdrValue" xml:space="preserve"><value>SDR</value></data>
-  <data name="FullColorRangeValue" xml:space="preserve"><value>полный</value></data>
-  <data name="LimitedColorRangeValue" xml:space="preserve"><value>ТВ-диапазон</value></data>
-  <data name="BytesValueFormat" xml:space="preserve"><value>{0:0.##} Б</value></data>
-  <data name="KibibytesValueFormat" xml:space="preserve"><value>{0:0.##} КБ</value></data>
-  <data name="MebibytesValueFormat" xml:space="preserve"><value>{0:0.##} МБ</value></data>
-  <data name="GibibytesValueFormat" xml:space="preserve"><value>{0:0.##} ГБ</value></data>
-  <data name="BitsValueFormat" xml:space="preserve"><value>{0:0.##} бит/с</value></data>
-  <data name="KilobitsValueFormat" xml:space="preserve"><value>{0:0.##} Кбит/с</value></data>
-  <data name="MegabitsValueFormat" xml:space="preserve"><value>{0:0.##} Мбит/с</value></data>
-  <data name="UnsupportedVideoTitle" xml:space="preserve"><value>Формат видео не поддерживается</value></data>
-  <data name="UnsupportedVideoDescription" xml:space="preserve"><value>Выберите файл MP4, MKV, MOV, AVI или WebM.</value></data>
-  <data name="AnalyzeErrorTitle" xml:space="preserve"><value>Не удалось прочитать видео</value></data>
-  <data name="AnalyzeErrorDescription" xml:space="preserve"><value>Возможно, файл повреждён или использует неподдерживаемый формат медиа.</value></data>
-  <data name="CompressVideoButtonText.Text" xml:space="preserve"><value>Сжать видео</value></data>
-  <data name="BrowseButton.AutomationProperties.Name" xml:space="preserve"><value>Выбрать видео</value></data>
-  <data name="ChooseAnotherButton.AutomationProperties.Name" xml:space="preserve"><value>Выбрать другое видео</value></data>
-  <data name="CompressVideoButton.AutomationProperties.Name" xml:space="preserve"><value>Сжать видео</value></data>
-  <data name="CancelCompressionButton.AutomationProperties.Name" xml:space="preserve"><value>Отменить сжатие</value></data>
-  <data name="RetryCompressionButton.AutomationProperties.Name" xml:space="preserve"><value>Повторить сжатие</value></data>
-  <data name="RetryProcessingButton.AutomationProperties.Name" xml:space="preserve"><value>Повторить текущую операцию</value></data>
-  <data name="BackToVideoButton.AutomationProperties.Name" xml:space="preserve"><value>Вернуться к видео</value></data>
-  <data name="LegacyCompressionProgressTitle.Text" xml:space="preserve"><value>Сжимаем видео</value></data>
-  <data name="CompressionProgress.AutomationProperties.Name" xml:space="preserve"><value>Ход сжатия видео</value></data>
-  <data name="ProgressFpsLabel.Text" xml:space="preserve"><value>Кадры/с</value></data>
-  <data name="ProgressSpeedLabel.Text" xml:space="preserve"><value>Скорость</value></data>
-  <data name="ProgressElapsedLabel.Text" xml:space="preserve"><value>Прошло</value></data>
-  <data name="ProgressEtaLabel.Text" xml:space="preserve"><value>Осталось</value></data>
-  <data name="ProgressSizeLabel.Text" xml:space="preserve"><value>Текущий размер</value></data>
-  <data name="CancelCompressionButtonText.Text" xml:space="preserve"><value>Отменить</value></data>
-  <data name="LegacyCompressionSuccessTitle.Text" xml:space="preserve"><value>Видео сжато</value></data>
-  <data name="LegacyCompressionSuccessDescription.Text" xml:space="preserve"><value>Новая копия сохранена рядом с исходным файлом.</value></data>
-  <data name="OutputPathLabel.Text" xml:space="preserve"><value>Выходной файл</value></data>
-  <data name="LegacyOriginalSizeResultLabel.Text" xml:space="preserve"><value>Исходный размер</value></data>
-  <data name="OutputSizeResultLabel.Text" xml:space="preserve"><value>Размер после сжатия</value></data>
-  <data name="BackToVideoButtonText.Text" xml:space="preserve"><value>Вернуться к видео</value></data>
-  <data name="RetryCompressionButtonText.Text" xml:space="preserve"><value>Повторить</value></data>
-  <data name="CompressionErrorTitle" xml:space="preserve"><value>Не удалось сжать видео</value></data>
-  <data name="CompressionErrorDescription" xml:space="preserve"><value>Исходный файл не изменён. Повторите попытку или выберите другое видео.</value></data>
-  <data name="UnknownProgressValue" xml:space="preserve"><value>—</value></data>
-  <data name="ProgressPercentFormat" xml:space="preserve"><value>{0:0}%</value></data>
-  <data name="ProgressFramesPerSecondFormat" xml:space="preserve"><value>{0:0.#} кадр/с</value></data>
-  <data name="ProgressSpeedFormat" xml:space="preserve"><value>{0:0.##}×</value></data>
-  <data name="CompressionSavingsFormat" xml:space="preserve"><value>Экономия: {0} ({1:0.#}%)</value></data>
-  <data name="CompressionIncreaseFormat" xml:space="preserve"><value>Размер увеличился на {0} ({1:0.#}%)</value></data>
-  <data name="CompressionSizeUnchanged" xml:space="preserve"><value>Размер файла не изменился</value></data>
-  <data name="OpenTrimEditorButtonText.Text" xml:space="preserve"><value>Обрезать видео</value></data>
-  <data name="OpenTrimEditorButton.AutomationProperties.Name" xml:space="preserve"><value>Открыть редактор обрезки</value></data>
-  <data name="CloseTrimEditorButton.AutomationProperties.Name" xml:space="preserve"><value>Вернуться к видео</value></data>
-  <data name="TrimEditorTitle.Text" xml:space="preserve"><value>Выбранный фрагмент</value></data>
-  <data name="TrimTimeline.AutomationProperties.Name" xml:space="preserve"><value>Диапазон обрезки видео</value></data>
-  <data name="TrimTimeline.AutomationProperties.HelpText" xml:space="preserve"><value>Перетаскивайте края диапазона. Стрелки перемещают просмотр, Ctrl со стрелками — начало, Shift со стрелками — конец.</value></data>
-  <data name="TrimTimelineTitle.Text" xml:space="preserve"><value>Таймлайн</value></data>
-  <data name="TrimTimelineSelectedLabel.Text" xml:space="preserve"><value>Выбрано</value></data>
-  <data name="TrimStartLabel.Text" xml:space="preserve"><value>Начало</value></data>
-  <data name="TrimEndLabel.Text" xml:space="preserve"><value>Конец</value></data>
-  <data name="TrimSelectionDurationLabel.Text" xml:space="preserve"><value>Длительность фрагмента</value></data>
-  <data name="TrimAndCompressButtonText.Text" xml:space="preserve"><value>Обрезать и сжать</value></data>
-  <data name="TrimAndCompressButtonHint.Text" xml:space="preserve"><value>Уменьшить размер</value></data>
-  <data name="TrimAndCompressButton.AutomationProperties.Name" xml:space="preserve"><value>Обрезать выбранный фрагмент и сжать его</value></data>
-  <data name="TrimOnlyButtonText.Text" xml:space="preserve"><value>Только обрезать</value></data>
-  <data name="TrimOnlyHint" xml:space="preserve"><value>Без перекодирования</value></data>
-  <data name="TrimOnlyButton.AutomationProperties.Name" xml:space="preserve"><value>Обрезать без сжатия</value></data>
-  <data name="ResetTrimSelectionButtonText.Text" xml:space="preserve"><value>Сбросить</value></data>
-  <data name="ResetTrimSelectionButton.AutomationProperties.Name" xml:space="preserve"><value>Сбросить выбранный диапазон</value></data>
-  <data name="PreviewRewindButton.AutomationProperties.Name" xml:space="preserve"><value>Переместить предпросмотр на пять секунд назад</value></data>
-  <data name="PreviewRewindButton.ToolTipService.ToolTip" xml:space="preserve"><value>Назад на 5 секунд</value></data>
-  <data name="PreviewPlayPauseButton.AutomationProperties.Name" xml:space="preserve"><value>Воспроизвести или приостановить предпросмотр</value></data>
-  <data name="PreviewPlayPauseButton.ToolTipService.ToolTip" xml:space="preserve"><value>Воспроизвести или приостановить</value></data>
-  <data name="PreviewForwardButton.AutomationProperties.Name" xml:space="preserve"><value>Переместить предпросмотр на пять секунд вперёд</value></data>
-  <data name="PreviewForwardButton.ToolTipService.ToolTip" xml:space="preserve"><value>Вперёд на 5 секунд</value></data>
-  <data name="CancelProcessingButtonText.Text" xml:space="preserve"><value>Отменить</value></data>
-  <data name="CancelProcessingButton.AutomationProperties.Name" xml:space="preserve"><value>Отменить текущую операцию</value></data>
-  <data name="OperationCompressionProgressTitle" xml:space="preserve"><value>Сжимаем видео</value></data>
-  <data name="OperationCompressionProgressAutomationName" xml:space="preserve"><value>Ход сжатия видео</value></data>
-  <data name="OperationCompressionSuccessTitle" xml:space="preserve"><value>Видео сжато</value></data>
-  <data name="OperationCompressionSuccessDescription" xml:space="preserve"><value>Новая копия сохранена рядом с исходным файлом.</value></data>
-  <data name="OperationTrimCompressProgressTitle" xml:space="preserve"><value>Обрезаем и сжимаем видео</value></data>
-  <data name="OperationTrimCompressProgressAutomationName" xml:space="preserve"><value>Ход обрезки и сжатия видео</value></data>
-  <data name="OperationTrimCompressSuccessTitle" xml:space="preserve"><value>Фрагмент обрезан и сжат</value></data>
-  <data name="OperationTrimCompressSuccessDescription" xml:space="preserve"><value>Выбранный фрагмент сохранён новой сжатой копией.</value></data>
-  <data name="OperationTrimOnlyProgressTitle" xml:space="preserve"><value>Обрезаем видео</value></data>
-  <data name="OperationTrimOnlyProgressAutomationName" xml:space="preserve"><value>Ход обрезки видео</value></data>
-  <data name="OperationTrimOnlySuccessTitle" xml:space="preserve"><value>Видео обрезано</value></data>
-  <data name="OperationTrimOnlySuccessDescription" xml:space="preserve"><value>Выбранный фрагмент сохранён новой копией без перекодирования.</value></data>
-  <data name="ResultOriginalSizeLabel" xml:space="preserve"><value>Исходный файл</value></data>
-  <data name="ResultCompressedSizeLabel" xml:space="preserve"><value>После сжатия</value></data>
-  <data name="ResultTrimmedSizeLabel" xml:space="preserve"><value>Новая копия</value></data>
-  <data name="TrimSourceUnchangedResult" xml:space="preserve"><value>Исходное видео не изменено</value></data>
-  <data name="TrimCompressErrorTitle" xml:space="preserve"><value>Не удалось обрезать и сжать видео</value></data>
-  <data name="TrimCompressErrorDescription" xml:space="preserve"><value>Исходный файл не изменён. Проверьте диапазон и повторите попытку.</value></data>
-  <data name="TrimOnlyErrorTitle" xml:space="preserve"><value>Не удалось обрезать видео</value></data>
-  <data name="TrimOnlyErrorDescription" xml:space="preserve"><value>Исходный файл не изменён. Проверьте диапазон и повторите попытку.</value></data>
-  <data name="PreviewUnavailableWarning" xml:space="preserve"><value>Предпросмотр недоступен для этого формата. Диапазон и операции обрезки продолжают работать.</value></data>
-  <data name="TrimDurationResultFormat" xml:space="preserve"><value>Фактическая длительность: {0}{1} (выбрано {2})</value></data>
-  <data name="TrimDurationResultUnavailableFormat" xml:space="preserve"><value>Выбрано: {0} · исходное видео не изменено</value></data>
-  <data name="TitleBarSettingsButton.AutomationProperties.Name" xml:space="preserve"><value>Открыть настройки</value></data>
-  <data name="TitleBarSettingsButton.ToolTipService.ToolTip" xml:space="preserve"><value>Настройки</value></data>
-  <data name="TitleBarAboutButton.AutomationProperties.Name" xml:space="preserve"><value>Открыть сведения о программе</value></data>
-  <data name="TitleBarAboutButton.ToolTipService.ToolTip" xml:space="preserve"><value>О программе</value></data>
-  <data name="SettingsBackButton.AutomationProperties.Name" xml:space="preserve"><value>Вернуться к видео</value></data>
-  <data name="SettingsBackButton.ToolTipService.ToolTip" xml:space="preserve"><value>Назад</value></data>
-  <data name="SettingsBackButtonText.Text" xml:space="preserve"><value>Назад</value></data>
-  <data name="SettingsTitle.Text" xml:space="preserve"><value>Настройки</value></data>
-  <data name="SettingsDescription.Text" xml:space="preserve"><value>Параметры интерфейса, сохранения, управления и технического журнала.</value></data>
-  <data name="SettingsLanguageLabel.Text" xml:space="preserve"><value>Язык</value></data>
-  <data name="SettingsLanguageDescription.Text" xml:space="preserve"><value>Выберите язык интерфейса Clipora.</value></data>
-  <data name="SettingsLanguageComboBox.AutomationProperties.Name" xml:space="preserve"><value>Язык интерфейса</value></data>
-  <data name="SettingsLanguageRussianItem.Content" xml:space="preserve"><value>Русский</value></data>
-  <data name="SettingsLanguageEnglishItem.Content" xml:space="preserve"><value>English</value></data>
-  <data name="SettingsRestartHint.Text" xml:space="preserve"><value>Новый язык будет применён после перезапуска Clipora.</value></data>
-  <data name="SettingsOutputHeading.Text" xml:space="preserve"><value>Папка результата</value></data>
-  <data name="SettingsOutputDescription.Text" xml:space="preserve"><value>Исходное видео всегда остаётся без изменений.</value></data>
-  <data name="SettingsOutputModeComboBox.AutomationProperties.Name" xml:space="preserve"><value>Способ выбора папки результата</value></data>
-  <data name="SettingsOutputSameFolderItem.Content" xml:space="preserve"><value>Рядом с исходным видео</value></data>
-  <data name="SettingsOutputCustomFolderItem.Content" xml:space="preserve"><value>Всегда в выбранную папку</value></data>
-  <data name="SettingsOutputAskItem.Content" xml:space="preserve"><value>Спрашивать перед каждой операцией</value></data>
-  <data name="SettingsCustomFolderPath.AutomationProperties.Name" xml:space="preserve"><value>Выбранная папка результата</value></data>
-  <data name="SettingsChooseFolderButton.AutomationProperties.Name" xml:space="preserve"><value>Выбрать папку результата</value></data>
-  <data name="SettingsChooseFolderButton.ToolTipService.ToolTip" xml:space="preserve"><value>Открыть выбор папки</value></data>
-  <data name="SettingsChooseFolderButtonText.Text" xml:space="preserve"><value>Выбрать папку</value></data>
-  <data name="SettingsTechnicalLogHeading.Text" xml:space="preserve"><value>Технический журнал</value></data>
-  <data name="SettingsTechnicalLogDescription.Text" xml:space="preserve"><value>Журнал помогает проверить работу приложения и FFmpeg. Запись журнала не отключается.</value></data>
-  <data name="SettingsTechnicalLogCheckBox.AutomationProperties.Name" xml:space="preserve"><value>Показывать доступ к техническому журналу</value></data>
-  <data name="SettingsTechnicalLogCheckBoxText.Text" xml:space="preserve"><value>Показывать путь и кнопку открытия журнала</value></data>
-  <data name="SettingsLogFolderLabel.Text" xml:space="preserve"><value>Папка журналов</value></data>
-  <data name="SettingsOpenLogsButton.AutomationProperties.Name" xml:space="preserve"><value>Открыть папку технических журналов</value></data>
-  <data name="SettingsOpenLogsButton.ToolTipService.ToolTip" xml:space="preserve"><value>Открыть папку в Проводнике</value></data>
-  <data name="SettingsOpenLogsButtonText.Text" xml:space="preserve"><value>Открыть папку</value></data>
-  <data name="SettingsShortcutsHeading.Text" xml:space="preserve"><value>Горячие клавиши</value></data>
-  <data name="SettingsShortcutsDescription.Text" xml:space="preserve"><value>Настройте управление предпросмотром и границами выбранного фрагмента.</value></data>
-  <data name="SettingsRestoreShortcutsButton.AutomationProperties.Name" xml:space="preserve"><value>Восстановить горячие клавиши по умолчанию</value></data>
-  <data name="SettingsRestoreShortcutsButton.AutomationProperties.HelpText" xml:space="preserve"><value>Вернуть сочетания Пробел, I и O.</value></data>
-  <data name="SettingsRestoreShortcutsButton.ToolTipService.ToolTip" xml:space="preserve"><value>Вернуть сочетания по умолчанию</value></data>
-  <data name="SettingsRestoreShortcutsButtonText.Text" xml:space="preserve"><value>По умолчанию</value></data>
-  <data name="SettingsShortcutPlayPauseLabel.Text" xml:space="preserve"><value>Воспроизведение / пауза</value></data>
-  <data name="SettingsShortcutPlayPauseDescription.Text" xml:space="preserve"><value>Запустить или приостановить предпросмотр</value></data>
-  <data name="SettingsShortcutPlayPauseButton.AutomationProperties.Name" xml:space="preserve"><value>Изменить клавишу воспроизведения и паузы</value></data>
-  <data name="SettingsShortcutPlayPauseButton.AutomationProperties.HelpText" xml:space="preserve"><value>Нажмите кнопку, затем задайте новое сочетание клавиш.</value></data>
-  <data name="SettingsShortcutSetStartLabel.Text" xml:space="preserve"><value>Установить начало</value></data>
-  <data name="SettingsShortcutSetStartDescription.Text" xml:space="preserve"><value>Переместить начало фрагмента к текущей позиции</value></data>
-  <data name="SettingsShortcutSetStartButton.AutomationProperties.Name" xml:space="preserve"><value>Изменить клавишу установки начала</value></data>
-  <data name="SettingsShortcutSetStartButton.AutomationProperties.HelpText" xml:space="preserve"><value>Нажмите кнопку, затем задайте новое сочетание клавиш.</value></data>
-  <data name="SettingsShortcutSetEndLabel.Text" xml:space="preserve"><value>Установить конец</value></data>
-  <data name="SettingsShortcutSetEndDescription.Text" xml:space="preserve"><value>Переместить конец фрагмента к текущей позиции</value></data>
-  <data name="SettingsShortcutSetEndButton.AutomationProperties.Name" xml:space="preserve"><value>Изменить клавишу установки конца</value></data>
-  <data name="SettingsShortcutSetEndButton.AutomationProperties.HelpText" xml:space="preserve"><value>Нажмите кнопку, затем задайте новое сочетание клавиш.</value></data>
-  <data name="SettingsShortcutRecorderHint.Text" xml:space="preserve"><value>Нажмите кнопку сочетания, затем новое сочетание. Esc отменяет запись.</value></data>
-  <data name="SettingsSaveButton.AutomationProperties.Name" xml:space="preserve"><value>Сохранить настройки</value></data>
-  <data name="SettingsSaveButtonText.Text" xml:space="preserve"><value>Сохранить</value></data>
-  <data name="SettingsFolderPickerError" xml:space="preserve"><value>Не удалось открыть выбор папки.</value></data>
-  <data name="SettingsCustomFolderRequired" xml:space="preserve"><value>Выберите существующую папку.</value></data>
-  <data name="SettingsNoCustomFolder" xml:space="preserve"><value>Папка пока не выбрана</value></data>
-  <data name="SettingsSavedMessage" xml:space="preserve"><value>Настройки сохранены.</value></data>
-  <data name="SettingsSaveError" xml:space="preserve"><value>Не удалось сохранить настройки.</value></data>
-  <data name="SettingsLogFolderOpenError" xml:space="preserve"><value>Не удалось открыть папку журналов.</value></data>
-  <data name="SettingsShortcutRecordingButton" xml:space="preserve"><value>Нажмите сочетание…</value></data>
-  <data name="SettingsShortcutRecordingPrompt" xml:space="preserve"><value>Ожидание сочетания. Нажмите основную клавишу; Esc отменяет запись.</value></data>
-  <data name="SettingsShortcutDefaultsRestored" xml:space="preserve"><value>Сочетания по умолчанию восстановлены.</value></data>
-  <data name="SettingsShortcutApplyError" xml:space="preserve"><value>Сочетания сохранены, но применить их сейчас не удалось.</value></data>
-  <data name="SettingsShortcutMissingError" xml:space="preserve"><value>Задайте сочетание для каждой команды.</value></data>
-  <data name="SettingsShortcutUnsupportedKeyError" xml:space="preserve"><value>Эта клавиша не поддерживается.</value></data>
-  <data name="SettingsShortcutUnassignableKeyError" xml:space="preserve"><value>Эту клавишу нельзя назначить для команды обрезки.</value></data>
-  <data name="SettingsShortcutUnsupportedModifiersError" xml:space="preserve"><value>Это сочетание содержит неподдерживаемые модификаторы.</value></data>
-  <data name="SettingsShortcutReservedModifierError" xml:space="preserve"><value>Сочетания с клавишей Windows зарезервированы системой.</value></data>
-  <data name="SettingsShortcutReservedGestureError" xml:space="preserve"><value>Это сочетание зарезервировано системой.</value></data>
-  <data name="SettingsShortcutDuplicateError" xml:space="preserve"><value>Для каждой команды задайте уникальное сочетание.</value></data>
-  <data name="OutputFolderErrorTitle" xml:space="preserve"><value>Папка результата недоступна</value></data>
-  <data name="OutputFolderErrorDescription" xml:space="preserve"><value>Откройте настройки и выберите существующую папку, затем повторите операцию.</value></data>
-  <data name="AboutBackButton.AutomationProperties.Name" xml:space="preserve"><value>Вернуться к видео</value></data>
-  <data name="AboutBackButton.ToolTipService.ToolTip" xml:space="preserve"><value>Назад</value></data>
-  <data name="AboutBackButtonText.Text" xml:space="preserve"><value>Назад</value></data>
-  <data name="AboutLogo.AutomationProperties.Name" xml:space="preserve"><value>Логотип Clipora</value></data>
-  <data name="AboutTitle.Text" xml:space="preserve"><value>Clipora</value></data>
-  <data name="AboutSubtitle.Text" xml:space="preserve"><value>Обрезай. Сжимай. Готово.</value></data>
-  <data name="AboutVersionLabel.Text" xml:space="preserve"><value>Версия</value></data>
-  <data name="AboutBuildLabel.Text" xml:space="preserve"><value>Сборка</value></data>
-  <data name="AboutDeveloperLabel.Text" xml:space="preserve"><value>Разработчик</value></data>
-  <data name="AboutDeveloperValueFormat" xml:space="preserve"><value>by {0}</value></data>
-  <data name="AboutFFmpegLabel.Text" xml:space="preserve"><value>Встроенный FFmpeg</value></data>
-  <data name="AboutFFmpegLoading" xml:space="preserve"><value>Проверяем версию…</value></data>
-  <data name="AboutFFmpegUnavailable" xml:space="preserve"><value>Версия недоступна</value></data>
-  <data name="AboutLicensesHeading.Text" xml:space="preserve"><value>Лицензии</value></data>
-  <data name="AboutLicensesText.Text" xml:space="preserve"><value>Clipora распространяется по лицензии MIT. Встроенная сборка FFmpeg является отдельным компонентом и распространяется по GNU GPL версии 3 или более поздней.</value></data>
-  <data name="AboutGitHubButton.AutomationProperties.Name" xml:space="preserve"><value>Открыть репозиторий Clipora на GitHub</value></data>
-  <data name="AboutGitHubButton.ToolTipService.ToolTip" xml:space="preserve"><value>GitHub проекта</value></data>
-  <data name="AboutGitHubButtonText.Text" xml:space="preserve"><value>GitHub</value></data>
-  <data name="AboutFFmpegWebsiteButton.AutomationProperties.Name" xml:space="preserve"><value>Открыть сайт FFmpeg</value></data>
-  <data name="AboutFFmpegWebsiteButton.ToolTipService.ToolTip" xml:space="preserve"><value>Официальный сайт FFmpeg</value></data>
-  <data name="AboutFFmpegWebsiteButtonText.Text" xml:space="preserve"><value>FFmpeg</value></data>
-  <data name="SettingsExplorerHeading.Text" xml:space="preserve"><value>Проводник</value></data>
-  <data name="SettingsExplorerDescription.Text" xml:space="preserve"><value>Добавьте действия Clipora в контекстное меню файлов Windows 11.</value></data>
-  <data name="SettingsExplorerCheckBox.AutomationProperties.Name" xml:space="preserve"><value>Включить интеграцию с Проводником</value></data>
-  <data name="SettingsExplorerCheckBoxText.Text" xml:space="preserve"><value>Показывать «Открыть в Clipora» и «Сжать с помощью Clipora» для поддерживаемых видео</value></data>
-  <data name="SettingsPortableExplorerNotice.Text" xml:space="preserve"><value>В Portable-режиме интеграция с Проводником недоступна, поэтому приложение не оставляет записей в реестре.</value></data>
-  <data name="SettingsSavedLanguageRestartMessage" xml:space="preserve"><value>Настройки сохранены. Новый язык интерфейса применится после перезапуска Clipora.</value></data>
-  <data name="RevealOutputButton.AutomationProperties.Name" xml:space="preserve"><value>Показать результат в Проводнике</value></data>
-  <data name="RevealOutputButtonText.Text" xml:space="preserve"><value>Показать в папке</value></data>
-  <data name="SettingsRecoveredFromInvalidFileFormat" xml:space="preserve"><value>Файл настроек был повреждён, поэтому значения сброшены на стандартные. Прежний файл сохранён: {0}</value></data>
-  <data name="TrimOnlyHintShiftedFormat" xml:space="preserve"><value>Без перекодирования · начнётся на {0:0.0} с раньше</value></data>
-  <data name="OperationCompressionSuccessCustomFolderDescription" xml:space="preserve"><value>Новая копия сохранена в выбранную папку.</value></data>
-  <data name="CompressionUselessTitle" xml:space="preserve"><value>Сжать сильнее не получилось</value></data>
-  <data name="CompressionUselessDescriptionFormat" xml:space="preserve"><value>Новая копия вышла не меньше исходника: {0} против {1}. Она не сохранена, исходный файл не изменён.</value></data>
-  <data name="CloseWhileProcessingTitle" xml:space="preserve"><value>Остановить обработку?</value></data>
-  <data name="CloseWhileProcessingDescription" xml:space="preserve"><value>Видео ещё обрабатывается. Если закрыть Clipora сейчас, незаконченная копия будет удалена. Исходный файл не изменится.</value></data>
-  <data name="CloseWhileProcessingStop" xml:space="preserve"><value>Остановить и закрыть</value></data>
-  <data name="CloseWhileProcessingContinue" xml:space="preserve"><value>Продолжить обработку</value></data>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="OpenFile" xml:space="preserve"><value>Открыть файл</value></data>
+  <data name="OpenFileTip" xml:space="preserve"><value>Открыть файл (Ctrl+O)</value></data>
+  <data name="OpenAnotherFile" xml:space="preserve"><value>Открыть другой файл</value></data>
+  <data name="Settings" xml:space="preserve"><value>Настройки</value></data>
+  <data name="DetailsTip" xml:space="preserve"><value>Сведения о файле</value></data>
+  <data name="Megabytes" xml:space="preserve"><value>{0} МБ</value></data>
+  <data name="Gigabytes" xml:space="preserve"><value>{0} ГБ</value></data>
+  <data name="FileTitle" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="TechLine" xml:space="preserve"><value>{0} × {1}, {2:0.##} кадров/с, {3}</value></data>
+  <data name="DetailVideo" xml:space="preserve"><value>Видео</value></data>
+  <data name="DetailAudio" xml:space="preserve"><value>Звук</value></data>
+  <data name="DetailKeyframes" xml:space="preserve"><value>Ключевые кадры</value></data>
+  <data name="DetailContainer" xml:space="preserve"><value>Контейнер</value></data>
+  <data name="DetailVideoValue" xml:space="preserve"><value>{0}, {1:0.#} Мбит/с</value></data>
+  <data name="DetailAudioValue" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="DetailNone" xml:space="preserve"><value>нет</value></data>
+  <data name="DetailKeyframesEvery" xml:space="preserve"><value>каждые {0:0.#} с</value></data>
+  <data name="DetailKeyframesReading" xml:space="preserve"><value>считаем</value></data>
+  <data name="TracksOne" xml:space="preserve"><value>{0} дорожка</value></data>
+  <data name="TracksFew" xml:space="preserve"><value>{0} дорожки</value></data>
+  <data name="TracksMany" xml:space="preserve"><value>{0} дорожек</value></data>
+  <data name="FilesOne" xml:space="preserve"><value>{0} файл</value></data>
+  <data name="FilesFew" xml:space="preserve"><value>{0} файла</value></data>
+  <data name="FilesMany" xml:space="preserve"><value>{0} файлов</value></data>
+  <data name="DropTitle" xml:space="preserve"><value>Перетащите видео сюда</value></data>
+  <data name="DropHint" xml:space="preserve"><value>MP4, MKV, MOV, WebM или AVI. Можно сразу несколько.</value></data>
+  <data name="DropRelease" xml:space="preserve"><value>{0}. Отпустите, чтобы открыть</value></data>
+  <data name="DropUnsupported" xml:space="preserve"><value>Такой файл открыть нельзя</value></data>
+  <data name="OpeningTitle" xml:space="preserve"><value>Открываем {0}</value></data>
+  <data name="OpenErrorTitle" xml:space="preserve"><value>Не удалось открыть {0}</value></data>
+  <data name="OpenErrorInterrupted" xml:space="preserve"><value>Запись оборвалась раньше времени, и в файле не сохранился список кадров. Попробуйте восстановить его в программе, которой вы записывали экран.</value></data>
+  <data name="OpenErrorNoVideo" xml:space="preserve"><value>В файле нет видео, только звук или другие данные. Выберите файл с изображением.</value></data>
+  <data name="OpenErrorUnsupported" xml:space="preserve"><value>Clipora открывает MP4, MKV, MOV, WebM и AVI. Выберите файл одного из этих форматов.</value></data>
+  <data name="OpenErrorMissing" xml:space="preserve"><value>Файл переместили, переименовали или удалили. Найдите его и откройте ещё раз.</value></data>
+  <data name="OpenErrorAccess" xml:space="preserve"><value>Файл занят другой программой или у вас нет к нему доступа. Закройте программу, которая его использует, и повторите.</value></data>
+  <data name="OpenErrorUnknown" xml:space="preserve"><value>Файл повреждён или записан необычным способом. Проверьте, открывается ли он в проигрывателе.</value></data>
+  <data name="Video" xml:space="preserve"><value>Видео</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Таймлайн</value></data>
+  <data name="Play" xml:space="preserve"><value>Воспроизвести</value></data>
+  <data name="Pause" xml:space="preserve"><value>Пауза</value></data>
+  <data name="TipWithKey" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="FrameBack" xml:space="preserve"><value>Кадр назад</value></data>
+  <data name="FrameForward" xml:space="preserve"><value>Кадр вперёд</value></data>
+  <data name="Mute" xml:space="preserve"><value>Выключить звук</value></data>
+  <data name="Unmute" xml:space="preserve"><value>Включить звук</value></data>
+  <data name="SetStart" xml:space="preserve"><value>Начало фрагмента здесь</value></data>
+  <data name="SetEnd" xml:space="preserve"><value>Конец фрагмента здесь</value></data>
+  <data name="ResetRange" xml:space="preserve"><value>Сбросить границы</value></data>
+  <data name="ResetRangeTip" xml:space="preserve"><value>Сбросить границы: весь файл</value></data>
+  <data name="Snapping" xml:space="preserve"><value>Прилипание</value></data>
+  <data name="SnappingTip" xml:space="preserve"><value>Прилипание (Alt отключает)</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Приблизить</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Отдалить</value></data>
+  <data name="WholeFile" xml:space="preserve"><value>Весь файл</value></data>
+  <data name="PlayheadPosition" xml:space="preserve"><value>Позиция просмотра</value></data>
+  <data name="HintDefault" xml:space="preserve"><value>Ctrl + колесо: масштаб, Shift + колесо: прокрутка</value></data>
+  <data name="HintLoading" xml:space="preserve"><value>Загружаем кадры, обрезать уже можно</value></data>
+  <data name="HintBadTime" xml:space="preserve"><value>Введите время в виде 2:31.20</value></data>
+  <data name="HintStartAfterEnd" xml:space="preserve"><value>Начало должно быть раньше конца</value></data>
+  <data name="HintTooShort" xml:space="preserve"><value>Самый короткий фрагмент: 0,1 с</value></data>
+  <data name="HintFileEnd" xml:space="preserve"><value>Конец файла: {0}</value></data>
+  <data name="HintBusy" xml:space="preserve"><value>Сначала дождитесь конца сохранения или отмените его</value></data>
+  <data name="MinimapTip" xml:space="preserve"><value>Весь файл. Потяните рамку, чтобы прокрутить</value></data>
+  <data name="FieldStart" xml:space="preserve"><value>Начало</value></data>
+  <data name="FieldLength" xml:space="preserve"><value>Длительность</value></data>
+  <data name="FieldEnd" xml:space="preserve"><value>Конец</value></data>
+  <data name="TipLength" xml:space="preserve"><value>Длительность {0}</value></data>
+  <data name="SnapPlayhead" xml:space="preserve"><value>У линии просмотра</value></data>
+  <data name="SnapKeyframe" xml:space="preserve"><value>У ключевого кадра</value></data>
+  <data name="SnapFileStart" xml:space="preserve"><value>Начало файла</value></data>
+  <data name="SnapFileEnd" xml:space="preserve"><value>Конец файла</value></data>
+  <data name="StartHandleName" xml:space="preserve"><value>Начало фрагмента, {0}</value></data>
+  <data name="EndHandleName" xml:space="preserve"><value>Конец фрагмента, {0}</value></data>
+  <data name="FirstFrame" xml:space="preserve"><value>Первый кадр фрагмента</value></data>
+  <data name="LastFrame" xml:space="preserve"><value>Последний кадр фрагмента</value></data>
+  <data name="SavePanel" xml:space="preserve"><value>Сохранение</value></data>
+  <data name="Quality" xml:space="preserve"><value>Качество</value></data>
+  <data name="QualityOriginal" xml:space="preserve"><value>Как оригинал</value></data>
+  <data name="QualityBalanced" xml:space="preserve"><value>Баланс</value></data>
+  <data name="QualitySmaller" xml:space="preserve"><value>Меньше размер</value></data>
+  <data name="EstimateNow" xml:space="preserve"><value>будет в файле,
+сейчас {0}</value></data>
+  <data name="EstimatePending" xml:space="preserve"><value>считаем размер,
+сейчас {0}</value></data>
+  <data name="EstimateUnknown" xml:space="preserve"><value>узнаем после сохранения,
+сейчас {0}</value></data>
+  <data name="Lossless" xml:space="preserve"><value>Без перекодирования</value></data>
+  <data name="LosslessOff" xml:space="preserve"><value>Быстрее и без потери качества, но начало сдвинется к ключевому кадру.</value></data>
+  <data name="LosslessShift" xml:space="preserve"><value>Начало сдвинется на {0:0.00} с раньше, к ключевому кадру {1}.</value></data>
+  <data name="LosslessExact" xml:space="preserve"><value>Начало совпало с ключевым кадром, сдвига не будет.</value></data>
+  <data name="LosslessSearching" xml:space="preserve"><value>Ищем ближайший ключевой кадр.</value></data>
+  <data name="AudioTracks" xml:space="preserve"><value>Звуковые дорожки</value></data>
+  <data name="TrackNumber" xml:space="preserve"><value>Дорожка {0}</value></data>
+  <data name="Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="SaveAll" xml:space="preserve"><value>Сохранить все</value></data>
+  <data name="SaveOne" xml:space="preserve"><value>Сохранить только этот</value></data>
+  <data name="BusyFragment" xml:space="preserve"><value>Сохраняем фрагмент</value></data>
+  <data name="BusyFile" xml:space="preserve"><value>Сохраняем файл</value></data>
+  <data name="BusyQueue" xml:space="preserve"><value>Сохраняем файл {0} из {1}</value></data>
+  <data name="BusyClosing" xml:space="preserve"><value>Закроемся после сохранения</value></data>
+  <data name="Percent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="LeftSeconds" xml:space="preserve"><value>Осталось {0} с</value></data>
+  <data name="LeftMinutes" xml:space="preserve"><value>Осталось {0} мин {1} с</value></data>
+  <data name="LeftHours" xml:space="preserve"><value>Осталось {0} ч {1} мин</value></data>
+  <data name="LeftUnknown" xml:space="preserve"><value>Готовимся</value></data>
+  <data name="QueueNote" xml:space="preserve"><value>Готовые файлы останутся в папке, даже если отменить.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Отменить</value></data>
+  <data name="ProgressName" xml:space="preserve"><value>Ход сохранения</value></data>
+  <data name="Saved" xml:space="preserve"><value>Сохранено</value></data>
+  <data name="SavedChange" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="SavedPlace" xml:space="preserve"><value>Папка «{0}», длительность {1}</value></data>
+  <data name="SavedOriginal" xml:space="preserve"><value>Сохранено без сжатия</value></data>
+  <data name="SavedOriginalReason" xml:space="preserve"><value>Видео уже сжато: новая копия заняла бы {0}. Поэтому фрагмент остался в исходном размере и качестве.</value></data>
+  <data name="AllSaved" xml:space="preserve"><value>Все файлы сохранены</value></data>
+  <data name="AllSavedPlace" xml:space="preserve"><value>Было {0}. Папка «{1}»</value></data>
+  <data name="ShowInFolder" xml:space="preserve"><value>Показать в папке</value></data>
+  <data name="CopyFile" xml:space="preserve"><value>Скопировать файл</value></data>
+  <data name="CopyFiles" xml:space="preserve"><value>Скопировать файлы</value></data>
+  <data name="Copied" xml:space="preserve"><value>Скопировано</value></data>
+  <data name="BackToSetup" xml:space="preserve"><value>Вернуться к настройке</value></data>
+  <data name="ErrorNoSpaceTitle" xml:space="preserve"><value>Не хватает места</value></data>
+  <data name="ErrorNoSpaceReason" xml:space="preserve"><value>Файл займёт {0}, а на диске {1} свободно {2}.</value></data>
+  <data name="ErrorNoSpaceReasonShort" xml:space="preserve"><value>На диске закончилось место.</value></data>
+  <data name="ErrorNoSpaceAction" xml:space="preserve"><value>Выберите папку на другом диске или освободите место и повторите. Границы и качество сохранились.</value></data>
+  <data name="ErrorAccessTitle" xml:space="preserve"><value>Нет доступа к папке</value></data>
+  <data name="ErrorAccessReason" xml:space="preserve"><value>Windows не разрешает записать файл в папку «{0}».</value></data>
+  <data name="ErrorFolderTitle" xml:space="preserve"><value>Папка не найдена</value></data>
+  <data name="ErrorFolderReason" xml:space="preserve"><value>Папки «{0}» больше нет или диск отключён.</value></data>
+  <data name="ErrorFolderAction" xml:space="preserve"><value>Выберите другую папку и повторите. Границы и качество сохранились.</value></data>
+  <data name="ErrorSourceTitle" xml:space="preserve"><value>Исходный файл пропал</value></data>
+  <data name="ErrorSourceReason" xml:space="preserve"><value>Файл «{0}» переместили, переименовали или удалили.</value></data>
+  <data name="ErrorSourceAction" xml:space="preserve"><value>Верните его на место и повторите. Границы и качество сохранились.</value></data>
+  <data name="ErrorEncoderTitle" xml:space="preserve"><value>Не удалось сжать видео</value></data>
+  <data name="ErrorEncoderReason" xml:space="preserve"><value>На этом компьютере не запустился ни один кодировщик.</value></data>
+  <data name="ErrorEncoderAction" xml:space="preserve"><value>Обновите драйвер видеокарты и повторите или включите «Без перекодирования».</value></data>
+  <data name="ErrorUnknownTitle" xml:space="preserve"><value>Не удалось сохранить</value></data>
+  <data name="ErrorUnknownReason" xml:space="preserve"><value>Обработка остановилась с ошибкой. Недописанный файл удалён, исходный не изменён.</value></data>
+  <data name="ErrorUnknownAction" xml:space="preserve"><value>Повторите сохранение. Если не поможет, включите «Без перекодирования». Подробности есть в журнале, он открывается из настроек.</value></data>
+  <data name="ErrorQueueReason" xml:space="preserve"><value>Сохранено {0} из {1}. Не получилось: «{2}».</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Выбрать папку</value></data>
+  <data name="Retry" xml:space="preserve"><value>Повторить</value></data>
+  <data name="NoPreviewTitle" xml:space="preserve"><value>Кадры показать нельзя, обрезать можно</value></data>
+  <data name="NoPreviewWithSound" xml:space="preserve"><value>В Windows нет кодека {0}, поэтому предпросмотр не работает. Ориентируйтесь по звуку: он слышен и виден на таймлайне. На сохранение это не влияет.</value></data>
+  <data name="NoPreviewSilent" xml:space="preserve"><value>Windows не умеет показывать {0}, поэтому предпросмотр не работает. Ориентируйтесь по звуку на таймлайне. На сохранение это не влияет.</value></data>
+  <data name="InstallCodec" xml:space="preserve"><value>Установить кодек {0}</value></data>
+  <data name="Queue" xml:space="preserve"><value>Очередь файлов</value></data>
+  <data name="TabRange" xml:space="preserve"><value>{0} из {1}</value></data>
+  <data name="TabWhole" xml:space="preserve"><value>Весь файл, {0}</value></data>
+  <data name="TabSaving" xml:space="preserve"><value>Сохраняется, {0} %</value></data>
+  <data name="TabSaved" xml:space="preserve"><value>Сохранён, {0}</value></data>
+  <data name="TabFailed" xml:space="preserve"><value>Не сохранён</value></data>
+  <data name="TabRemove" xml:space="preserve"><value>Убрать {0} из очереди</value></data>
+  <data name="CloseTitle" xml:space="preserve"><value>Сохранение ещё идёт</value></data>
+  <data name="CloseText" xml:space="preserve"><value>Готово {0} %. Если закрыть сейчас, недописанный файл удалится.</value></data>
+  <data name="CloseStay" xml:space="preserve"><value>Не закрывать</value></data>
+  <data name="CloseAbort" xml:space="preserve"><value>Прервать и закрыть</value></data>
+  <data name="CloseAfter" xml:space="preserve"><value>Закрыть после сохранения</value></data>
+  <data name="SettingsClose" xml:space="preserve"><value>Закрыть настройки</value></data>
+  <data name="Language" xml:space="preserve"><value>Язык</value></data>
+  <data name="OutputFolder" xml:space="preserve"><value>Папка результата</value></data>
+  <data name="OutputNear" xml:space="preserve"><value>Рядом с исходным файлом</value></data>
+  <data name="OutputFixed" xml:space="preserve"><value>Всегда в одной: {0}</value></data>
+  <data name="OutputFixedEmpty" xml:space="preserve"><value>Всегда в одной папке</value></data>
+  <data name="Change" xml:space="preserve"><value>Изменить</value></data>
+  <data name="ExplorerMenu" xml:space="preserve"><value>Меню Проводника</value></data>
+  <data name="ExplorerMenuText" xml:space="preserve"><value>Показывать «Обрезать в Clipora» для видеофайлов</value></data>
+  <data name="ExplorerMenuPortable" xml:space="preserve"><value>В переносной версии недоступно: она не меняет реестр Windows.</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>Горячие клавиши</value></data>
+  <data name="ShortcutsReset" xml:space="preserve"><value>Вернуть стандартные</value></data>
+  <data name="ShortcutPlayPause" xml:space="preserve"><value>Воспроизвести и пауза</value></data>
+  <data name="ShortcutPlayBackward" xml:space="preserve"><value>Назад, повтор ускоряет</value></data>
+  <data name="ShortcutStop" xml:space="preserve"><value>Стоп</value></data>
+  <data name="ShortcutPlayForward" xml:space="preserve"><value>Вперёд, повтор ускоряет</value></data>
+  <data name="ShortcutPress" xml:space="preserve"><value>Нажмите…</value></data>
+  <data name="ShortcutHint" xml:space="preserve"><value>Нажмите на клавишу справа, чтобы заменить её</value></data>
+  <data name="ShortcutTaken" xml:space="preserve"><value>{0} уже занята: «{1}»</value></data>
+  <data name="ShortcutUnsupported" xml:space="preserve"><value>Подойдут буквы, цифры, пробел и F1–F12</value></data>
+  <data name="KeySpace" xml:space="preserve"><value>Пробел</value></data>
+  <data name="FixedFrame" xml:space="preserve"><value>На кадр</value></data>
+  <data name="FixedSecond" xml:space="preserve"><value>На секунду</value></data>
+  <data name="FixedUndo" xml:space="preserve"><value>Отменить действие</value></data>
+  <data name="FixedZoom" xml:space="preserve"><value>Масштаб</value></data>
+  <data name="SettingsRecovered" xml:space="preserve"><value>Файл настроек был повреждён, поэтому настройки сброшены. Прежний файл сохранён: {0}</value></data>
+  <data name="SettingsError" xml:space="preserve"><value>Не удалось сохранить настройки.</value></data>
+  <data name="ExplorerError" xml:space="preserve"><value>Не удалось изменить меню Проводника.</value></data>
+  <data name="VersionLine" xml:space="preserve"><value>Clipora {0}, сборка {1}</value></data>
+  <data name="OpenLog" xml:space="preserve"><value>Журнал работы</value></data>
+  <data name="SuffixFragment" xml:space="preserve"><value>_фрагмент</value></data>
+  <data name="SuffixWhole" xml:space="preserve"><value>_сжатый</value></data>
+  <data name="SuffixCopy" xml:space="preserve"><value>_копия</value></data>
 </root>
-
-

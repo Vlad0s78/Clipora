@@ -6,52 +6,39 @@ public enum TimelineTarget
     Start,
     End,
     Playhead,
+    Selection,
 }
 
 /// <summary>
-/// Resolves what a pointer grabs on the timeline. Edge handles sit outside the selection, so a playhead
-/// standing exactly on an edge can always be grabbed: from the ruler or from the inner side of that edge.
+/// Resolves what a pointer grabs on the strip. The ruler belongs to the playhead and the handles stand
+/// outside the fragment, so a playhead placed exactly on an edge never competes with a handle.
 /// </summary>
 public static class TimelineHitTest
 {
-    public const double HandleOuterReach = 24d;
-    public const double HandleInnerReach = 5d;
-    public const double PlayheadReach = 7d;
+    public const double HandleOuterReach = 20d;
+    public const double HandleInnerReach = 4d;
+    public const double PlayheadReach = 14d;
 
-    public static TimelineTarget Resolve(
-        double pointerX,
-        bool isOverRuler,
-        double startX,
-        double endX,
-        double playheadX)
+    public static TimelineTarget ResolveStrip(double pointerX, double startX, double endX)
     {
-        // Линейка всегда принадлежит плейхеду: здесь ручки краёв не мешают.
-        if (isOverRuler)
-        {
-            return TimelineTarget.Playhead;
-        }
-
-        if (pointerX >= startX && pointerX <= endX && IsNearPlayhead(pointerX, playheadX))
-        {
-            return TimelineTarget.Playhead;
-        }
-
-        double innerReach = Math.Min(HandleInnerReach, Math.Max(0d, endX - startX) / 4d);
+        // У фрагмента в несколько пикселей внутренние зоны не должны перекрывать друг друга.
+        double innerReach = Math.Min(HandleInnerReach, Math.Max(0d, endX - startX) / 2d);
         if (pointerX >= startX - HandleOuterReach && pointerX <= startX + innerReach)
         {
             return TimelineTarget.Start;
         }
 
-        if (pointerX >= endX - innerReach && pointerX <= endX + HandleOuterReach)
-        {
-            return TimelineTarget.End;
-        }
-
-        return TimelineTarget.Playhead;
+        return pointerX >= endX - innerReach && pointerX <= endX + HandleOuterReach
+            ? TimelineTarget.End
+            : TimelineTarget.Playhead;
     }
 
-    public static bool IsNearPlayhead(double pointerX, double playheadX)
+    /// <summary>
+    /// Offset kept while dragging, so that a playhead grabbed by its flag does not jump under the pointer.
+    /// </summary>
+    public static double GetPlayheadOffset(double pointerX, double playheadX)
     {
-        return Math.Abs(pointerX - playheadX) <= PlayheadReach;
+        double offset = pointerX - playheadX;
+        return Math.Abs(offset) <= PlayheadReach ? offset : 0d;
     }
 }

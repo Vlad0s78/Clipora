@@ -75,6 +75,37 @@ public sealed class FfprobeService : IFFprobeService
         return result.ExitCode == 0 ? ParseKeyframeTime(result.StandardOutput) : null;
     }
 
+    public async Task<KeyframeIndex> ReadKeyframesAsync(string inputPath, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        string fullPath = ValidateInputPath(inputPath);
+        string ffprobePath = _toolResolver.Resolve().FfprobePath;
+        ProcessResult result = await RunAsync(
+                CreateKeyframeListStartInfo(ffprobePath, fullPath),
+                cancellationToken)
+            .ConfigureAwait(false);
+        return new KeyframeIndex(ParseKeyframeTimes(result.StandardOutput));
+    }
+
+    internal static ProcessStartInfo CreateKeyframeListStartInfo(string ffprobePath, string inputPath)
+    {
+        ProcessStartInfo startInfo = CreatePacketStartInfo(ffprobePath, inputPath);
+        startInfo.ArgumentList.Add(inputPath);
+        return startInfo;
+    }
+
+    internal static IEnumerable<double> ParseKeyframeTimes(string output)
+    {
+        foreach (string line in output.Split('\n'))
+        {
+            if (ParseKeyframeTime(line) is { } time)
+            {
+                yield return time.TotalSeconds;
+            }
+        }
+    }
+
     // Чтение начинается так же, как при копировании потоков: с ближайшего предыдущего ключевого кадра.
     internal static ProcessStartInfo CreateKeyframeStartInfo(
         string ffprobePath,
@@ -82,6 +113,15 @@ public sealed class FfprobeService : IFFprobeService
         TimeSpan position)
     {
         string seconds = Math.Max(0d, position.TotalSeconds).ToString("0.######", CultureInfo.InvariantCulture);
+        ProcessStartInfo startInfo = CreatePacketStartInfo(ffprobePath, inputPath);
+        startInfo.ArgumentList.Add("-read_intervals");
+        startInfo.ArgumentList.Add($"{seconds}%+#1");
+        startInfo.ArgumentList.Add(inputPath);
+        return startInfo;
+    }
+
+    private static ProcessStartInfo CreatePacketStartInfo(string ffprobePath, string inputPath)
+    {
         ProcessStartInfo startInfo = CreateBaseStartInfo(ffprobePath, inputPath);
         startInfo.ArgumentList.Add("-v");
         startInfo.ArgumentList.Add("error");
@@ -89,11 +129,8 @@ public sealed class FfprobeService : IFFprobeService
         startInfo.ArgumentList.Add("v:0");
         startInfo.ArgumentList.Add("-show_entries");
         startInfo.ArgumentList.Add("packet=pts_time,flags");
-        startInfo.ArgumentList.Add("-read_intervals");
-        startInfo.ArgumentList.Add($"{seconds}%+#1");
         startInfo.ArgumentList.Add("-of");
         startInfo.ArgumentList.Add("csv=p=0");
-        startInfo.ArgumentList.Add(inputPath);
         return startInfo;
     }
 

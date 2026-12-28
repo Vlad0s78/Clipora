@@ -125,7 +125,25 @@ internal static partial class FfprobeJsonParser
             ReadInt32(stream, "channels") ?? 0,
             ReadPositiveInt32(stream, "sample_rate"),
             ReadTag(stream, "language"),
-            ReadDisposition(stream, "default"));
+            ReadDisposition(stream, "default"),
+            ReadAudioTitle(stream));
+    }
+
+    // Программы записи пишут имя дорожки в разные поля, а «SoundHandler» — служебная подпись, а не имя.
+    private static string? ReadAudioTitle(JsonElement stream)
+    {
+        string? title = ReadTag(stream, "title") ?? ReadTag(stream, "name");
+        if (!string.IsNullOrWhiteSpace(title))
+        {
+            return title.Trim();
+        }
+
+        string? handler = ReadTag(stream, "handler_name");
+        return string.IsNullOrWhiteSpace(handler) ||
+            handler.Contains("handler", StringComparison.OrdinalIgnoreCase) ||
+            handler.Contains("media", StringComparison.OrdinalIgnoreCase)
+            ? null
+            : handler.Trim();
     }
 
     private static SubtitleStreamInfo ParseSubtitleStream(JsonElement stream)

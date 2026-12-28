@@ -13,4 +13,9 @@ public interface IFFprobeService
         string inputPath,
         TimeSpan position,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Reads every keyframe of the main video stream. Takes as long as reading the file from disk.
+    /// </summary>
+    Task<KeyframeIndex> ReadKeyframesAsync(string inputPath, CancellationToken cancellationToken);
 }

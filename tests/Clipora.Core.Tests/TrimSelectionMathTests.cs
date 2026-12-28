@@ -37,6 +37,7 @@ public sealed class TrimSelectionMathTests
     [InlineData(4d, 8d, 4d, 8d)]
     [InlineData(8d, 6d, 8d, 10d)]
     [InlineData(6d, 6d, 6d, 10d)]
+    [InlineData(5.95d, 6d, 5.95d, 10d)]
     public void SetStart_BeyondEnd_OpensSelectionUntilVideoEnd(
         double position,
         double end,
@@ -59,13 +60,21 @@ public sealed class TrimSelectionMathTests
     }
 
     [Theory]
-    [InlineData(3d, 4d)]
-    [InlineData(5d, 5d)]
-    [InlineData(1d, 1d)]
-    [InlineData(9d, 9d)]
-    public void FollowSelection_MovesOnlyPlayheadThatWasInside(double playhead, double expected)
+    [InlineData(2d, 2d, 6d)]
+    [InlineData(-3d, 0d, 4d)]
+    [InlineData(9d, 6d, 10d)]
+    public void Move_KeepsLengthInsideFile(double start, double expectedStart, double expectedEnd)
     {
-        Assert.Equal(expected, TrimSelectionMath.FollowSelection(playhead, 3d, 7d, 4d, 7d));
+        Assert.Equal((expectedStart, expectedEnd), TrimSelectionMath.Move(start, 4d, 10d));
+    }
+
+    [Theory]
+    [InlineData(1.01d, 60d, 61d / 60d)]
+    [InlineData(1.01d, 0d, 1.01d)]
+    [InlineData(99d, 60d, 10d)]
+    public void SnapToFrame_FollowsFrameRate(double seconds, double framesPerSecond, double expected)
+    {
+        Assert.Equal(expected, TrimSelectionMath.SnapToFrame(seconds, framesPerSecond, 10d), precision: 9);
     }
 
     [Theory]
@@ -78,12 +87,5 @@ public sealed class TrimSelectionMathTests
     public void ResolvePlaybackStart_RestartsOnlyAtTheEnd(double position, double expected)
     {
         Assert.Equal(expected, TrimSelectionMath.ResolvePlaybackStart(position, 3d, 7d, 10d));
-    }
-
-    [Fact]
-    public void FormatTimestamp_UsesMillisecondsAndExpandsToHours()
-    {
-        Assert.Equal("01:02.345", TrimSelectionMath.FormatTimestamp(TimeSpan.FromMilliseconds(62_345)));
-        Assert.Equal("01:02:03.004", TrimSelectionMath.FormatTimestamp(new TimeSpan(0, 1, 2, 3, 4)));
     }
 }

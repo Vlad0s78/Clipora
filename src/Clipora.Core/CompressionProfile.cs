@@ -1,3 +1,5 @@
+using Clipora.Core.Models;
+
 namespace Clipora.Core;
 
 public static class CompressionProfile
@@ -30,11 +32,39 @@ public static class CompressionProfile
 
     public const string AmdHevcQualityPreset = "quality";
 
-    public const string SoftwareAv1FallbackPreset = "10";
+    public const string SoftwareAv1FallbackPreset = "8";
 
-    public const int Av1Quality = 35;
+    public static bool IsAv1Encoder(string encoderName)
+    {
+        return encoderName is NvidiaAv1Encoder or IntelAv1Encoder or AmdAv1Encoder or SoftwareAv1FallbackEncoder;
+    }
 
-    public const int HevcQuality = 30;
+    /// <summary>
+    /// Returns the constant-quality value of an encoder. Lower means better quality.
+    /// </summary>
+    /// <remarks>
+    /// hevc_nvenc and libsvtav1 were measured with VMAF on 1080p footage: Original scores about 97-99,
+    /// Balanced 96-98, Smaller 93-94. The other encoders use the same steps on their own scale.
+    /// </remarks>
+    public static int GetQuality(string encoderName, QualityLevel level)
+    {
+        return encoderName switch
+        {
+            NvidiaHevcEncoder or IntelHevcEncoder or AmdHevcEncoder => Select(level, 21, 26, 32),
+            NvidiaAv1Encoder or IntelAv1Encoder or AmdAv1Encoder => Select(level, 26, 31, 38),
+            SoftwareAv1FallbackEncoder => Select(level, 24, 31, 40),
+            _ => throw new NotSupportedException($"The video encoder '{encoderName}' is not supported."),
+        };
+    }
 
-    public const int SoftwareAv1FallbackCrf = 40;
+    private static int Select(QualityLevel level, int original, int balanced, int smaller)
+    {
+        return level switch
+        {
+            QualityLevel.Original => original,
+            QualityLevel.Balanced => balanced,
+            QualityLevel.Smaller => smaller,
+            _ => throw new ArgumentOutOfRangeException(nameof(level), level, null),
+        };
+    }
 }

@@ -57,9 +57,11 @@ $extensionList = [regex]::Match($integrationSource, 'SupportedExtensions = \[(?<
 $extensions = @([regex]::Matches($extensionList, '"(?<ext>\.\w+)"') | ForEach-Object { $_.Groups['ext'].Value })
 Assert-True -Condition ($extensions.Count -gt 0) -Message 'Не удалось прочитать SupportedExtensions из ExplorerIntegrationService.cs.'
 foreach ($extension in $extensions) {
+    $openKey = "Software\Classes\SystemFileAssociations\$extension\shell\Clipora.Open"
+    Assert-True -Condition $iss.Contains("Subkey: `"$openKey\command`"", [System.StringComparison]::Ordinal) -Message "Clipora.iss: не регистрируется $openKey"
+    # Пункт Clipora.Compress остался от версий до 0.3: он больше не создаётся, но должен удаляться.
     foreach ($verb in 'Clipora.Open', 'Clipora.Compress') {
         $key = "Software\Classes\SystemFileAssociations\$extension\shell\$verb"
-        Assert-True -Condition $iss.Contains("Subkey: `"$key\command`"", [System.StringComparison]::Ordinal) -Message "Clipora.iss: не регистрируется $key"
         Assert-True -Condition $iss.Contains("RegDeleteKeyIncludingSubkeys(HKCU, '$key')", [System.StringComparison]::Ordinal) -Message "Clipora.iss: при удалении остаётся $key"
     }
 }

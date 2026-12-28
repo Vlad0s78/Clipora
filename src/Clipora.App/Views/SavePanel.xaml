@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Clipora.App.Views.SavePanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Clipora.App.Controls"
+    xmlns:l="using:Clipora.App.Localization"
+    xmlns:views="using:Clipora.App.Views"
+    xmlns:vm="using:Clipora.App.ViewModels"
+    AutomationProperties.Name="{x:Bind l:Loc.T('SavePanel')}">
+
+    <Grid>
+        <!-- Настройка -->
+        <Grid Visibility="{x:Bind ViewModel.IsSetup, Mode=OneWay}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Padding="20,12,16,4" Spacing="16">
+                    <StackPanel>
+                        <TextBlock x:Name="QualityTitle" Style="{StaticResource StrongTextStyle}" Text="{x:Bind l:Loc.T('Quality')}" />
+                        <Grid
+                            x:Name="Fader"
+                            AutomationProperties.LabeledBy="{x:Bind QualityTitle}"
+                            Opacity="{x:Bind ViewModel.QualityOpacity, Mode=OneWay}"
+                            SizeChanged="OnFaderSizeChanged">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Canvas x:Name="FaderScale" Grid.ColumnSpan="3" IsHitTestVisible="False" />
+                            <RadioButton Checked="OnQualityChecked" Content="{x:Bind l:Loc.T('QualityOriginal')}" GroupName="Quality" IsChecked="{x:Bind views:BindingFunctions.IsSame(ViewModel.QualityIndex, 0), Mode=OneWay}" IsEnabled="{x:Bind ViewModel.CanChooseQuality, Mode=OneWay}" Style="{StaticResource QualityStepStyle}" Tag="0" />
+                            <RadioButton Grid.Column="1" Checked="OnQualityChecked" Content="{x:Bind l:Loc.T('QualityBalanced')}" GroupName="Quality" IsChecked="{x:Bind views:BindingFunctions.IsSame(ViewModel.QualityIndex, 1), Mode=OneWay}" IsEnabled="{x:Bind ViewModel.CanChooseQuality, Mode=OneWay}" Style="{StaticResource QualityStepStyle}" Tag="1" />
+                            <RadioButton Grid.Column="2" Checked="OnQualityChecked" Content="{x:Bind l:Loc.T('QualitySmaller')}" GroupName="Quality" IsChecked="{x:Bind views:BindingFunctions.IsSame(ViewModel.QualityIndex, 2), Mode=OneWay}" IsEnabled="{x:Bind ViewModel.CanChooseQuality, Mode=OneWay}" Style="{StaticResource QualityStepStyle}" Tag="2" />
+                            <Border
+                                x:Name="FaderKnob"
+                                Grid.ColumnSpan="3"
+                                Width="14"
+                                Height="24"
+                                Margin="-7,4,0,0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                Background="{ThemeResource CliporaTextBrush}"
+                                CornerRadius="{StaticResource CliporaRadiusControl}"
+                                IsHitTestVisible="False">
+                                <Border.TranslationTransition>
+                                    <Vector3Transition Duration="0:0:0.14" />
+                                </Border.TranslationTransition>
+                                <Rectangle Width="2" Fill="{ThemeResource CliporaBodyBrush}" />
+                            </Border>
+                        </Grid>
+                        <StackPanel MinHeight="40" Orientation="Horizontal" Spacing="8">
+                            <TextBlock VerticalAlignment="Center" Style="{StaticResource ReadingTextStyle}" Text="{x:Bind ViewModel.EstimateText, Mode=OneWay}" />
+                            <TextBlock VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind ViewModel.EstimateNote, Mode=OneWay}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Spacing="2">
+                        <ToggleButton
+                            AutomationProperties.Name="{x:Bind l:Loc.T('Lossless')}"
+                            IsChecked="{x:Bind ViewModel.IsLossless, Mode=TwoWay}"
+                            Style="{StaticResource SwitchStyle}">
+                            <TextBlock Style="{StaticResource StrongTextStyle}" Text="{x:Bind l:Loc.T('Lossless')}" />
+                        </ToggleButton>
+                        <TextBlock
+                            AutomationProperties.LiveSetting="Polite"
+                            Style="{StaticResource SecondaryTextStyle}"
+                            Text="{x:Bind ViewModel.LosslessText, Mode=OneWay}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel Visibility="{x:Bind ViewModel.HasTrackChoice, Mode=OneWay}">
+                        <TextBlock x:Name="TracksTitle" Style="{StaticResource StrongTextStyle}" Text="{x:Bind l:Loc.T('AudioTracks')}" />
+                        <ItemsRepeater AutomationProperties.LabeledBy="{x:Bind TracksTitle}" ItemsSource="{x:Bind ViewModel.Tracks}">
+                            <ItemsRepeater.Layout>
+                                <controls:WrapLayout ColumnSpacing="24" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TrackOption">
+                                    <CheckBox Content="{x:Bind Name}" IsChecked="{x:Bind IsSelected, Mode=TwoWay}" Style="{StaticResource TrackCheckBoxStyle}" />
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+            <StackPanel Grid.Row="1" Padding="20,8,16,4" Spacing="4">
+                <Button x:Name="SaveButton" AutomationProperties.HelpText="{x:Bind ViewModel.SaveDetail, Mode=OneWay}" AutomationProperties.Name="{x:Bind ViewModel.SaveTitle, Mode=OneWay}" Command="{x:Bind ViewModel.SaveCommand}" Style="{StaticResource SaveButtonStyle}">
+                    <Grid>
+                        <TextBlock Foreground="{ThemeResource CliporaOnFragmentBrush}" Style="{StaticResource ValueTextStyle}" Text="{x:Bind ViewModel.SaveTitle, Mode=OneWay}" />
+                        <TextBlock HorizontalAlignment="Right" Foreground="{ThemeResource CliporaOnFragmentBrush}" Style="{StaticResource ValueTextStyle}" Text="{x:Bind ViewModel.SaveDetail, Mode=OneWay}" />
+                    </Grid>
+                </Button>
+                <Button
+                    HorizontalAlignment="Stretch"
+                    Command="{x:Bind ViewModel.SaveCurrentCommand}"
+                    Content="{x:Bind l:Loc.T('SaveOne')}"
+                    Style="{StaticResource QuietButtonStyle}"
+                    Visibility="{x:Bind ViewModel.IsQueue, Mode=OneWay}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Ход сохранения -->
+        <StackPanel
+            Padding="20,16,16,8"
+            VerticalAlignment="Bottom"
+            Spacing="8"
+            Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}">
+            <TextBlock Style="{StaticResource StrongTextStyle}" Text="{x:Bind ViewModel.BusyTitle, Mode=OneWay}" TextWrapping="Wrap" />
+            <TextBlock Style="{StaticResource ReadingTextStyle}" Text="{x:Bind ViewModel.ProgressText, Mode=OneWay}" />
+            <controls:FlatProgress AutomationProperties.Name="{x:Bind l:Loc.T('ProgressName')}" Value="{x:Bind ViewModel.SaveProgress, Mode=OneWay}" />
+            <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind ViewModel.TimeLeftText, Mode=OneWay}" />
+            <TextBlock
+                Style="{StaticResource SecondaryTextStyle}"
+                Text="{x:Bind l:Loc.T('QueueNote')}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind ViewModel.IsSavingQueue, Mode=OneWay}" />
+            <Button
+                x:Name="CancelButton"
+                Height="48"
+                Margin="0,8,0,0"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.Name="{x:Bind l:Loc.T('Cancel')}"
+                Command="{x:Bind ViewModel.CancelSavingCommand}"
+                Style="{StaticResource OutlineButtonStyle}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:StrokeIcon Data="{StaticResource IconCancel}" />
+                    <TextBlock Style="{StaticResource BodyTextStyle}" Text="{x:Bind l:Loc.T('Cancel')}" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <!-- Готово -->
+        <Grid x:Name="DonePanel" Visibility="{x:Bind ViewModel.IsDone, Mode=OneWay}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Padding="20,12,16,4" Spacing="8">
+                    <TextBlock AutomationProperties.LiveSetting="Polite" Style="{StaticResource StrongTextStyle}" Text="{x:Bind ViewModel.ResultTitle, Mode=OneWay}" />
+                    <Viewbox HorizontalAlignment="Left" StretchDirection="DownOnly">
+                        <TextBlock Style="{StaticResource ReadingTextStyle}" Text="{x:Bind ViewModel.ResultText, Mode=OneWay}" />
+                    </Viewbox>
+                    <TextBlock
+                        Style="{StaticResource SecondaryTextStyle}"
+                        Text="{x:Bind ViewModel.ResultReason, Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind views:BindingFunctions.ShowText(ViewModel.ResultReason), Mode=OneWay}" />
+                    <StackPanel>
+                        <TextBlock
+                            Style="{StaticResource SecondaryTextStyle}"
+                            Text="{x:Bind ViewModel.ResultFileName, Mode=OneWay}"
+                            TextWrapping="Wrap"
+                            Visibility="{x:Bind views:BindingFunctions.ShowText(ViewModel.ResultFileName), Mode=OneWay}" />
+                        <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind ViewModel.ResultPlace, Mode=OneWay}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button
+                        x:Name="ShowInFolderButton"
+                        Margin="0,12,0,0"
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{x:Bind l:Loc.T('ShowInFolder')}"
+                        Command="{x:Bind ViewModel.ShowInFolderCommand}"
+                        Style="{StaticResource OutlineButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <controls:StrokeIcon Data="{StaticResource IconFolder}" />
+                            <TextBlock Style="{StaticResource BodyTextStyle}" Text="{x:Bind l:Loc.T('ShowInFolder')}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{x:Bind ViewModel.CopyTitle, Mode=OneWay}"
+                        Command="{x:Bind ViewModel.CopyResultCommand}"
+                        Style="{StaticResource OutlineButtonStyle}">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.IsNotCopied, Mode=OneWay}">
+                                <controls:StrokeIcon Data="{StaticResource IconCopy}" />
+                                <TextBlock Style="{StaticResource BodyTextStyle}" Text="{x:Bind ViewModel.CopyTitle, Mode=OneWay}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.IsCopied, Mode=OneWay}">
+                                <controls:StrokeIcon Data="{StaticResource IconSuccess}" />
+                                <TextBlock Style="{StaticResource BodyTextStyle}" Text="{x:Bind l:Loc.T('Copied')}" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
+            <Button
+                Grid.Row="1"
+                Height="48"
+                Margin="20,4,16,4"
+                HorizontalAlignment="Stretch"
+                Command="{x:Bind ViewModel.BackToSetupCommand}"
+                Content="{x:Bind l:Loc.T('BackToSetup')}"
+                Style="{StaticResource QuietButtonStyle}" />
+        </Grid>
+
+        <!-- Ошибка -->
+        <Grid x:Name="FailedPanel" Visibility="{x:Bind ViewModel.IsFailed, Mode=OneWay}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Padding="20,12,16,4" Spacing="8">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:StrokeIcon Margin="0,4,0,0" VerticalAlignment="Top" Data="{StaticResource IconWarning}" />
+                        <TextBlock
+                            Grid.Column="1"
+                            AutomationProperties.LiveSetting="Assertive"
+                            Style="{StaticResource TitleTextStyle}"
+                            Text="{x:Bind ViewModel.ErrorTitle, Mode=OneWay}"
+                            TextWrapping="Wrap" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource BodyTextStyle}" Text="{x:Bind ViewModel.ErrorReason, Mode=OneWay}" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind ViewModel.ErrorAction, Mode=OneWay}" TextWrapping="Wrap" />
+                    <Button
+                        Margin="0,12,0,0"
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{x:Bind l:Loc.T('ChooseFolder')}"
+                        Command="{x:Bind ViewModel.ChooseFolderCommand}"
+                        Style="{StaticResource NeutralButtonStyle}"
+                        Visibility="{x:Bind ViewModel.CanChooseFolder, Mode=OneWay}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <controls:StrokeIcon Data="{StaticResource IconFolder}" Foreground="{ThemeResource CliporaBodyBrush}" />
+                            <TextBlock Foreground="{ThemeResource CliporaBodyBrush}" Style="{StaticResource StrongTextStyle}" Text="{x:Bind l:Loc.T('ChooseFolder')}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="RetryButton"
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{x:Bind l:Loc.T('Retry')}"
+                        Command="{x:Bind ViewModel.RetryCommand}"
+                        Style="{StaticResource OutlineButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <controls:StrokeIcon Data="{StaticResource IconRetry}" />
+                            <TextBlock Style="{StaticResource BodyTextStyle}" Text="{x:Bind l:Loc.T('Retry')}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
+            <Button
+                Grid.Row="1"
+                Height="48"
+                Margin="20,4,16,4"
+                HorizontalAlignment="Stretch"
+                Command="{x:Bind ViewModel.BackToSetupCommand}"
+                Content="{x:Bind l:Loc.T('BackToSetup')}"
+                Style="{StaticResource QuietButtonStyle}" />
+        </Grid>
+    </Grid>
+</UserControl>

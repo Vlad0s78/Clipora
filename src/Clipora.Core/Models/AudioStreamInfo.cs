@@ -7,4 +7,5 @@ public sealed record AudioStreamInfo(
     int Channels,
     int? SampleRate,
     string? Language,
-    bool IsDefault);
+    bool IsDefault,
+    string? Title = null);

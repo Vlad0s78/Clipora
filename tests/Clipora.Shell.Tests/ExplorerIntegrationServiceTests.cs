@@ -7,8 +7,8 @@ public sealed class ExplorerIntegrationServiceTests
     private const string ExecutablePath = @"C:\Program Files\Клипора 100%\Clipora.exe";
     private static readonly string[] Extensions = [".mp4", ".mkv", ".mov", ".avi", ".webm"];
 
-    // Пара пунктов «Открыть»/«Сжать», у каждого: подпись, команда, иконка и MultiSelectModel.
-    private const int ValuesPerExtension = 8;
+    // Подпись, команда, иконка и MultiSelectModel.
+    private const int ValuesPerExtension = 4;
 
     [Fact]
     public void SetEnabled_RegistersExactOwnedKeysAndQuotedCommands()
@@ -21,15 +21,10 @@ public sealed class ExplorerIntegrationServiceTests
         foreach (string extension in Extensions)
         {
             string openKey = OwnedKey(extension, "Clipora.Open");
-            string compressKey = OwnedKey(extension, "Clipora.Compress");
-            Assert.Equal("Открыть в Clipora", registry.GetString(openKey, null));
-            Assert.Equal("Сжать с помощью Clipora", registry.GetString(compressKey, null));
+            Assert.Equal("Обрезать в Clipora", registry.GetString(openKey, null));
             Assert.Equal($"\"{ExecutablePath}\" \"%1\"", registry.GetString($"{openKey}\\command", null));
-            Assert.Equal(
-                $"\"{ExecutablePath}\" --compress \"%1\"",
-                registry.GetString($"{compressKey}\\command", null));
             Assert.Equal($"\"{ExecutablePath}\",0", registry.GetString(openKey, "Icon"));
-            Assert.Equal("Single", registry.GetString(compressKey, "MultiSelectModel"));
+            Assert.Equal("Document", registry.GetString(openKey, "MultiSelectModel"));
         }
 
         Assert.Equal(Extensions.Length * ValuesPerExtension, registry.Values.Count);
@@ -46,9 +41,22 @@ public sealed class ExplorerIntegrationServiceTests
         service.SetEnabled(true, ExecutablePath, "en-US");
 
         Assert.Equal(Extensions.Length * ValuesPerExtension, registry.Values.Count);
-        Assert.Equal("Open in Clipora", registry.GetString(OwnedKey(".mp4", "Clipora.Open"), null));
-        Assert.Equal("Compress with Clipora", registry.GetString(OwnedKey(".mp4", "Clipora.Compress"), null));
+        Assert.Equal("Trim in Clipora", registry.GetString(OwnedKey(".mp4", "Clipora.Open"), null));
         Assert.True(service.IsEnabled(ExecutablePath));
+    }
+
+    [Fact]
+    public void SetEnabled_RemovesCompressCommandLeftByEarlierVersions()
+    {
+        FakeCurrentUserRegistry registry = new();
+        string legacyKey = OwnedKey(".mp4", "Clipora.Compress");
+        registry.SetString(legacyKey, null, "Сжать с помощью Clipora");
+        registry.SetString($"{legacyKey}\\command", null, "old");
+
+        new ExplorerIntegrationService(registry).SetEnabled(true, ExecutablePath, "ru-RU");
+
+        Assert.Null(registry.GetString(legacyKey, null));
+        Assert.Null(registry.GetString($"{legacyKey}\\command", null));
     }
 
     [Fact]
@@ -69,8 +77,8 @@ public sealed class ExplorerIntegrationServiceTests
             key => Assert.Matches(
                 @"^Software\\Classes\\SystemFileAssociations\\\.(mp4|mkv|mov|avi|webm)\\shell\\Clipora\.(Open|Compress)$",
                 key));
-        // Два пункта на расширение, удаление вызвано дважды.
-        Assert.Equal(Extensions.Length * 2 * 2, registry.DeleteCalls.Count);
+        // Включение удаляет старый пункт, каждое из двух выключений удаляет оба.
+        Assert.Equal(Extensions.Length * (1 + 2 * 2), registry.DeleteCalls.Count);
         Assert.False(service.IsEnabled(ExecutablePath));
     }
 
@@ -94,7 +102,7 @@ public sealed class ExplorerIntegrationServiceTests
         ExplorerIntegrationService service = new(registry);
         service.SetEnabled(true, ExecutablePath, "en-US");
         registry.SetString(
-            $"{OwnedKey(".mov", "Clipora.Compress")}\\command",
+            $"{OwnedKey(".mov", "Clipora.Open")}\\command",
             null,
             "changed");
 
